@@ -11,11 +11,11 @@ describe("set Despertar", () => {
       return;
     }
     expect(DESPERTAR_CARDS).toHaveLength(78);
-    expect(loaded.registry.all()).toHaveLength(78);
+    expect(loaded.registry.all()).toHaveLength(217);
     expect(DESPERTAR_PENDING).toHaveLength(0);
     expect(loaded.registry.get("draconato-kaelthar")).toMatchObject({ level: 7 });
     expect(loaded.registry.get("ceifador-carmesim")).toMatchObject({ level: 6 });
-    expect(loaded.registry.get("dragao-brasa")).toMatchObject({ level: 7, atk: 1800, def: 2200 });
+    expect(loaded.registry.get("dragao-brasa")).toMatchObject({ level: 7, atk: 2100, def: 2200, keywords: ["perfurar"] });
     for (const deck of STARTER_DECKS) {
       for (const mode of ["classic", "blitz"] as const) {
         const ids = starterCardIds(deck.id, mode);
@@ -38,11 +38,18 @@ describe("set Despertar", () => {
     }
   });
 
-  it("marca efeitos do lote novo como implementados e mantém o texto antigo pendente", () => {
+  it("marca efeitos ligados como implementados e mantém pendente o que o motor não executa", () => {
     const byId = new Map(DESPERTAR_CARDS.map((card) => [card.id, card]));
-    expect(byId.get("batedora-da-folhagem")?.effects.every((effect) => effect.implemented)).toBe(true);
     expect(byId.get("alfa-da-matilha")?.effects.every((effect) => effect.implemented)).toBe(true);
-    expect(byId.get("pocao-de-campanha")?.effects.every((effect) => effect.implemented)).toBe(false);
+    expect(byId.get("pocao-de-campanha")?.effects.every((effect) => effect.implemented)).toBe(true);
+    expect(byId.get("estratagema")?.effects.every((effect) => effect.implemented)).toBe(false);
+    expect(byId.get("batedora-da-folhagem")?.effects).toEqual([]);
+    expect(byId.get("torreta-mecanica")).toMatchObject({
+      rarity: "comum",
+      effects: [],
+      keywords: [],
+      flavor: "Uma torre mecânica movida a vapor com um canhão de baixo calibre",
+    });
     expect(byId.get("recruta-da-muralha")?.flavor).toContain("Cidadela");
     expect(byId.get("mineiro-da-forja-funda")?.flavor?.length).toBeGreaterThan(0);
     expect(byId.get("engrenagem-sentinela")?.effects).toEqual([]);

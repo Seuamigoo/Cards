@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "publishedAt": "2026-11-17T00:00:00.000Z",
+  "publishedAt": "2026-11-30T00:00:00.000Z",
   "cards": [
     {
       "id": "cidadela-do-rei",
@@ -95,20 +95,16 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 3,
-      "atk": 1200,
-      "def": 800,
+      "atk": 1500,
+      "def": 900,
       "tags": [
         "HUMAN",
         "ARCHER"
       ],
       "class": "ARCHER",
       "keywords": [],
-      "effects": [
-        {
-          "text": "Ao ser invocada: a Torre inimiga perde 400 DEF até o fim do turno.",
-          "implemented": false
-        }
-      ],
+      "effects": [],
+      "flavor": "Na Torre Norte, o vento corta mais que a flecha. Ela aprendeu a mirar entre uma rajada e outra.",
       "image": {
         "src": "assets/cards/arqueira-da-torre-norte.webp",
         "alt": "Arqueira da Torre Norte"
@@ -127,15 +123,9 @@
         "WARRIOR"
       ],
       "class": "WARRIOR",
-      "keywords": [
-        "provocar"
-      ],
-      "effects": [
-        {
-          "text": "Provocar.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "Jurou o escudo antes da espada, e ainda espera o dia em que possa abaixá-lo.",
       "image": {
         "src": "assets/cards/escudeiro-juramentado.webp",
         "alt": "Escudeiro Juramentado"
@@ -147,22 +137,16 @@
       "rarity": "incomum",
       "kind": "monster",
       "level": 3,
-      "atk": 1300,
-      "def": 600,
+      "atk": 1600,
+      "def": 800,
       "tags": [
         "HUMAN",
         "ASSASSIN"
       ],
       "class": "ASSASSIN",
-      "keywords": [
-        "impeto"
-      ],
-      "effects": [
-        {
-          "text": "Ímpeto.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "A lâmina não leva casa nem coroa. Só o nome de quem pagou o serviço.",
       "image": {
         "src": "assets/cards/lamina-sem-brasao.webp",
         "alt": "Lâmina Sem Brasão"
@@ -185,7 +169,7 @@
       "effects": [
         {
           "text": "1x por turno, na sua Main: você recupera 500 HP.",
-          "implemented": false
+          "implemented": true
         }
       ],
       "image": {
@@ -235,7 +219,7 @@
       "effects": [
         {
           "text": "Os outros Humanos que você controla ganham +100 ATK.",
-          "implemented": false
+          "implemented": true
         }
       ],
       "image": {
@@ -260,7 +244,7 @@
       "effects": [
         {
           "text": "Enquanto estiver em campo, sua Torre ganha +500 DEF.",
-          "implemented": false
+          "implemented": true
         }
       ],
       "image": {
@@ -287,7 +271,7 @@
       "effects": [
         {
           "text": "Ganha +200 ATK por cada outro Humano que você controla.",
-          "implemented": false
+          "implemented": true
         },
         {
           "text": "Provocar.",
@@ -341,7 +325,7 @@
       "effects": [
         {
           "text": "Ao ser invocada: 1 monstro inimigo perde 500 ATK até o fim do turno.",
-          "implemented": false
+          "implemented": true
         }
       ],
       "image": {
@@ -355,8 +339,8 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 2,
-      "atk": 800,
-      "def": 1400,
+      "atk": 1000,
+      "def": 1200,
       "tags": [
         "UNDEAD",
         "WARRIOR"
@@ -376,22 +360,16 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 3,
-      "atk": 1300,
-      "def": 700,
+      "atk": 1600,
+      "def": 800,
       "tags": [
         "UNDEAD",
         "ASSASSIN"
       ],
       "class": "ASSASSIN",
-      "keywords": [
-        "impeto"
-      ],
-      "effects": [
-        {
-          "text": "Ímpeto.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "A fome ficou quando a memória saiu. O resto do corpo só obedece ao estômago.",
       "image": {
         "src": "assets/cards/carnical-faminto.webp",
         "alt": "Carniçal Faminto"
@@ -530,20 +508,16 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 2,
-      "atk": 900,
-      "def": 500,
+      "atk": 1200,
+      "def": 800,
       "tags": [
         "DEMON",
         "ASSASSIN"
       ],
       "class": "ASSASSIN",
       "keywords": [],
-      "effects": [
-        {
-          "text": "Ao ser invocado: o jogador oponente perde 200 HP.",
-          "implemented": false
-        }
-      ],
+      "effects": [],
+      "flavor": "Ri de tudo, inclusive do contrato que ele mesmo assinou.",
       "image": {
         "src": "assets/cards/diabrete-zombeteiro.webp",
         "alt": "Diabrete Zombeteiro"
@@ -582,7 +556,7 @@
       "effects": [
         {
           "text": "Você recupera 1000 HP.",
-          "implemented": false
+          "implemented": true
         }
       ],
       "image": {
@@ -724,17 +698,23 @@
       "rarity": "epica",
       "kind": "monster",
       "level": 7,
-      "atk": 1800,
+      "atk": 2100,
       "def": 2200,
       "tags": [
         "DRAGON",
         "WARRIOR"
       ],
       "class": "WARRIOR",
-      "keywords": [],
+      "keywords": [
+        "perfurar"
+      ],
       "effects": [
         {
-          "text": "Não pode ser invocado normalmente. Se você controla 3 Filhotes de Brasa no campo, invoque este card da mão e os 3 se fundem a ele como materiais. Ganha +300 ATK por Filhote fundido. Quando vai pro Limbo, os materiais vão junto.",
+          "text": "Não pode ser invocado normalmente. Na sua Main, se você controla 3 Filhotes de Brasa: invoque este card da mão; os 3 se fundem a ele como materiais. Ganha +300 ATK por Filhote fundido. Perfurar.",
+          "implemented": true
+        },
+        {
+          "text": "Quando sai do campo: 1 Filhote fundido volta pro seu campo em Defesa, na zona que este card deixou (se estiver ocupada, vai pro Limbo); os outros materiais vão pro Limbo junto.",
           "implemented": true
         }
       ],
@@ -763,7 +743,7 @@
       "effects": [
         {
           "text": "Os Humanos que você controla ganham +200 ATK.",
-          "implemented": false
+          "implemented": true
         },
         {
           "text": "Perfurar.",
@@ -799,7 +779,7 @@
         },
         {
           "text": "Quando destrói um monstro em batalha: o jogador oponente perde 300 HP.",
-          "implemented": false
+          "implemented": true
         }
       ],
       "image": {
@@ -847,20 +827,16 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 2,
-      "atk": 1000,
-      "def": 600,
+      "atk": 1200,
+      "def": 900,
       "tags": [
         "ELF",
         "ARCHER"
       ],
       "class": "ARCHER",
       "keywords": [],
-      "effects": [
-        {
-          "text": "Ao ser invocada: a Torre inimiga perde 300 DEF até o fim do turno.",
-          "implemented": true
-        }
-      ],
+      "effects": [],
+      "flavor": "Some entre as folhas e reaparece já tendo contado cada passo do inimigo.",
       "image": {
         "src": "assets/cards/batedora-da-folhagem.webp",
         "alt": "Batedora da Folhagem"
@@ -879,15 +855,9 @@
         "WARRIOR"
       ],
       "class": "WARRIOR",
-      "keywords": [
-        "provocar"
-      ],
-      "effects": [
-        {
-          "text": "Provocar.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "O bosque troca de estação; ela, não. O posto é o mesmo desde a primeira raiz.",
       "image": {
         "src": "assets/cards/sentinela-do-bosque.webp",
         "alt": "Sentinela do Bosque"
@@ -899,22 +869,16 @@
       "rarity": "incomum",
       "kind": "monster",
       "level": 3,
-      "atk": 1300,
-      "def": 700,
+      "atk": 1600,
+      "def": 800,
       "tags": [
         "ELF",
         "ASSASSIN"
       ],
       "class": "ASSASSIN",
-      "keywords": [
-        "impeto"
-      ],
-      "effects": [
-        {
-          "text": "Ímpeto.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "Escolhe a hora em que o sol ainda não foi embora e a noite já chegou.",
       "image": {
         "src": "assets/cards/lamina-do-crepusculo.webp",
         "alt": "Lâmina do Crepúsculo"
@@ -978,8 +942,8 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 2,
-      "atk": 800,
-      "def": 1300,
+      "atk": 900,
+      "def": 1200,
       "tags": [
         "DWARF",
         "WARRIOR"
@@ -999,7 +963,7 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 3,
-      "atk": 1200,
+      "atk": 1400,
       "def": 1000,
       "tags": [
         "DWARF",
@@ -1007,12 +971,8 @@
       ],
       "class": "ARCHER",
       "keywords": [],
-      "effects": [
-        {
-          "text": "Ao ser invocado: a Torre inimiga perde 400 DEF até o fim do turno.",
-          "implemented": true
-        }
-      ],
+      "effects": [],
+      "flavor": "A besta é de aço, o virote é de granito. O recuo, ele aguenta calado.",
       "image": {
         "src": "assets/cards/besteiro-de-pedra.webp",
         "alt": "Besteiro de Pedra"
@@ -1031,15 +991,9 @@
         "WARRIOR"
       ],
       "class": "WARRIOR",
-      "keywords": [
-        "provocar"
-      ],
-      "effects": [
-        {
-          "text": "Provocar.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "Foi forjado pra aguentar o martelo. No campo, aguenta o resto.",
       "image": {
         "src": "assets/cards/escudo-de-bigorna.webp",
         "alt": "Escudo de Bigorna"
@@ -1135,15 +1089,9 @@
         "WARRIOR"
       ],
       "class": "WARRIOR",
-      "keywords": [
-        "provocar"
-      ],
-      "effects": [
-        {
-          "text": "Provocar.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "As asas já não o levantam tão alto, mas ainda cobrem quem se abriga atrás dele.",
       "image": {
         "src": "assets/cards/guardiao-alado.webp",
         "alt": "Guardião Alado"
@@ -1155,7 +1103,7 @@
       "rarity": "incomum",
       "kind": "monster",
       "level": 4,
-      "atk": 1200,
+      "atk": 1600,
       "def": 1200,
       "tags": [
         "ANGEL",
@@ -1163,12 +1111,8 @@
       ],
       "class": "MAGE",
       "keywords": [],
-      "effects": [
-        {
-          "text": "Ao ser invocada: compre 1 carta.",
-          "implemented": true
-        }
-      ],
+      "effects": [],
+      "flavor": "Parte com a primeira luz e chega antes da segunda. A carta, quase nunca é boa.",
       "image": {
         "src": "assets/cards/mensageira-da-aurora.webp",
         "alt": "Mensageira da Aurora"
@@ -1180,7 +1124,7 @@
       "rarity": "incomum",
       "kind": "monster",
       "level": 4,
-      "atk": 1500,
+      "atk": 1800,
       "def": 1000,
       "tags": [
         "ANGEL",
@@ -1188,12 +1132,8 @@
       ],
       "class": "ARCHER",
       "keywords": [],
-      "effects": [
-        {
-          "text": "Ao ser invocada: a Torre inimiga perde 500 DEF até o fim do turno.",
-          "implemented": true
-        }
-      ],
+      "effects": [],
+      "flavor": "A flecha sobe sem pressa, como se ainda tivesse o céu inteiro pela frente.",
       "image": {
         "src": "assets/cards/arqueira-celeste.webp",
         "alt": "Arqueira Celeste"
@@ -1253,7 +1193,7 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 3,
-      "atk": 1200,
+      "atk": 1500,
       "def": 900,
       "tags": [
         "AUTOMATON",
@@ -1261,12 +1201,8 @@
       ],
       "class": "ARCHER",
       "keywords": [],
-      "effects": [
-        {
-          "text": "Ao ser invocada: a Torre inimiga perde 300 DEF até o fim do turno.",
-          "implemented": true
-        }
-      ],
+      "effects": [],
+      "flavor": "Uma torre mecânica movida a vapor com um canhão de baixo calibre",
       "image": {
         "src": "assets/cards/torreta-mecanica.webp",
         "alt": "Torreta Mecânica"
@@ -1303,22 +1239,16 @@
       "rarity": "incomum",
       "kind": "monster",
       "level": 4,
-      "atk": 1400,
-      "def": 1700,
+      "atk": 1300,
+      "def": 1500,
       "tags": [
         "AUTOMATON",
         "WARRIOR"
       ],
       "class": "WARRIOR",
-      "keywords": [
-        "provocar"
-      ],
-      "effects": [
-        {
-          "text": "Provocar.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "O latão amarrotou em três guerras. Por dentro, as engrenagens seguem no compasso.",
       "image": {
         "src": "assets/cards/golem-de-latao.webp",
         "alt": "Golem de Latão"
@@ -1355,22 +1285,16 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 2,
-      "atk": 1100,
-      "def": 500,
+      "atk": 1200,
+      "def": 800,
       "tags": [
         "BEAST",
         "ASSASSIN"
       ],
       "class": "ASSASSIN",
-      "keywords": [
-        "impeto"
-      ],
-      "effects": [
-        {
-          "text": "Ímpeto.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "Corre a estepe como se o chão o devesse uma presa. Raramente volta com fome.",
       "image": {
         "src": "assets/cards/lobo-da-estepe.webp",
         "alt": "Lobo da Estepe"
@@ -1407,22 +1331,16 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 3,
-      "atk": 1200,
-      "def": 1300,
+      "atk": 1300,
+      "def": 1100,
       "tags": [
         "BEAST",
         "WARRIOR"
       ],
       "class": "WARRIOR",
-      "keywords": [
-        "perfurar"
-      ],
-      "effects": [
-        {
-          "text": "Perfurar.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "O casco é velho, as presas são novas. O mato abre caminho sozinho.",
       "image": {
         "src": "assets/cards/javali-encouracado.webp",
         "alt": "Javali Encouraçado"
@@ -1434,22 +1352,16 @@
       "rarity": "incomum",
       "kind": "monster",
       "level": 4,
-      "atk": 1600,
-      "def": 800,
+      "atk": 1800,
+      "def": 1000,
       "tags": [
         "BEAST",
         "ASSASSIN"
       ],
       "class": "ASSASSIN",
-      "keywords": [
-        "impeto"
-      ],
-      "effects": [
-        {
-          "text": "Ímpeto.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "O olho brilha um instante, e a clareira já está vazia.",
       "image": {
         "src": "assets/cards/pantera-das-sombras.webp",
         "alt": "Pantera das Sombras"
@@ -1486,20 +1398,16 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 2,
-      "atk": 1000,
-      "def": 600,
+      "atk": 1200,
+      "def": 800,
       "tags": [
         "ELEMENTAL",
         "ASSASSIN"
       ],
       "class": "ASSASSIN",
       "keywords": [],
-      "effects": [
-        {
-          "text": "Ao ser invocada: o jogador oponente perde 200 HP.",
-          "implemented": true
-        }
-      ],
+      "effects": [],
+      "flavor": "Nasceu de um estalo no lar e nunca mais apagou. Quem sopra só a deixa maior.",
       "image": {
         "src": "assets/cards/fagulha-viva.webp",
         "alt": "Fagulha Viva"
@@ -1518,15 +1426,9 @@
         "WARRIOR"
       ],
       "class": "WARRIOR",
-      "keywords": [
-        "provocar"
-      ],
-      "effects": [
-        {
-          "text": "Provocar.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "Não foi erguida: apenas recusou-se a sair do lugar quando a terra tremeu.",
       "image": {
         "src": "assets/cards/muralha-de-rocha.webp",
         "alt": "Muralha de Rocha"
@@ -1613,22 +1515,16 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 2,
-      "atk": 1000,
-      "def": 500,
+      "atk": 1200,
+      "def": 800,
       "tags": [
         "ABYSSAL",
         "ASSASSIN"
       ],
       "class": "ASSASSIN",
-      "keywords": [
-        "impeto"
-      ],
-      "effects": [
-        {
-          "text": "Ímpeto.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "A luz não desce até ela. Mesmo assim, a esteira no escuro trai o rastro.",
       "image": {
         "src": "assets/cards/enguia-abissal.webp",
         "alt": "Enguia Abissal"
@@ -1647,15 +1543,9 @@
         "WARRIOR"
       ],
       "class": "WARRIOR",
-      "keywords": [
-        "provocar"
-      ],
-      "effects": [
-        {
-          "text": "Provocar.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "Guarda uma porta que ninguém deveria abrir — e que, de vez em quando, alguém abre.",
       "image": {
         "src": "assets/cards/guardiao-das-fossas.webp",
         "alt": "Guardião das Fossas"
@@ -1699,12 +1589,10 @@
         "ASSASSIN"
       ],
       "class": "ASSASSIN",
-      "keywords": [
-        "impeto"
-      ],
+      "keywords": [],
       "effects": [
         {
-          "text": "Ímpeto. Quando destrói um monstro em batalha: o jogador oponente perde 300 HP.",
+          "text": "Quando destrói um monstro em batalha: o jogador oponente perde 300 HP.",
           "implemented": true
         }
       ],
@@ -1771,22 +1659,16 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 2,
-      "atk": 900,
-      "def": 400,
+      "atk": 1200,
+      "def": 800,
       "tags": [
         "SWARM",
         "ASSASSIN"
       ],
       "class": "ASSASSIN",
-      "keywords": [
-        "impeto"
-      ],
-      "effects": [
-        {
-          "text": "Ímpeto.",
-          "implemented": true
-        }
-      ],
+      "keywords": [],
+      "effects": [],
+      "flavor": "Sai da colmeia antes do sol e volta só com o que a rainha pediu.",
       "image": {
         "src": "assets/cards/zangao-picador.webp",
         "alt": "Zangão Picador"
@@ -1798,20 +1680,16 @@
       "rarity": "comum",
       "kind": "monster",
       "level": 3,
-      "atk": 1100,
-      "def": 700,
+      "atk": 1600,
+      "def": 800,
       "tags": [
         "SWARM",
         "ARCHER"
       ],
       "class": "ARCHER",
       "keywords": [],
-      "effects": [
-        {
-          "text": "Ao ser invocada: a Torre inimiga perde 300 DEF até o fim do turno.",
-          "implemented": true
-        }
-      ],
+      "effects": [],
+      "flavor": "O ferrão voa mais longe que o corpo. Por isso ela quase não precisa se aproximar.",
       "image": {
         "src": "assets/cards/vespa-atiradora.webp",
         "alt": "Vespa Atiradora"
@@ -1865,6 +1743,2898 @@
       "image": {
         "src": "assets/cards/rainha-da-colmeia.webp",
         "alt": "Rainha da Colmeia"
+      }
+    },
+    {
+      "id": "ninho-de-brasas",
+      "name": "Ninho de Brasas",
+      "rarity": "rara",
+      "kind": "tower",
+      "def": 2200,
+      "effects": [
+        {
+          "text": "Seus Dragões ganham +200 ATK.",
+          "implemented": true
+        }
+      ],
+      "image": {
+        "src": "assets/cards/ninho-de-brasas.svg",
+        "alt": "Ninho de Brasas"
+      }
+    },
+    {
+      "id": "trono-infernal",
+      "name": "Trono Infernal",
+      "rarity": "rara",
+      "kind": "tower",
+      "def": 1900,
+      "effects": [
+        {
+          "text": "1x por turno, na sua Main: pague 300 HP para que 1 Demônio seu ganhe +500 ATK até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "image": {
+        "src": "assets/cards/trono-infernal.svg",
+        "alt": "Trono Infernal"
+      }
+    },
+    {
+      "id": "santuario-celeste",
+      "name": "Santuário Celeste",
+      "rarity": "rara",
+      "kind": "tower",
+      "def": 2100,
+      "effects": [
+        {
+          "text": "1x por turno, na sua Main: você recupera 300 HP.",
+          "implemented": false
+        }
+      ],
+      "image": {
+        "src": "assets/cards/santuario-celeste.svg",
+        "alt": "Santuário Celeste"
+      }
+    },
+    {
+      "id": "fabrica-de-engrenagens",
+      "name": "Fábrica de Engrenagens",
+      "rarity": "rara",
+      "kind": "tower",
+      "def": 2300,
+      "effects": [
+        {
+          "text": "Seus Autômatos ganham +200 DEF.",
+          "implemented": true
+        }
+      ],
+      "image": {
+        "src": "assets/cards/fabrica-de-engrenagens.svg",
+        "alt": "Fábrica de Engrenagens"
+      }
+    },
+    {
+      "id": "covil-da-matilha",
+      "name": "Covil da Matilha",
+      "rarity": "rara",
+      "kind": "tower",
+      "def": 1700,
+      "effects": [
+        {
+          "text": "Suas Bestas ganham +200 ATK.",
+          "implemented": true
+        }
+      ],
+      "image": {
+        "src": "assets/cards/covil-da-matilha.svg",
+        "alt": "Covil da Matilha"
+      }
+    },
+    {
+      "id": "nexo-primordial",
+      "name": "Nexo Primordial",
+      "rarity": "rara",
+      "kind": "tower",
+      "def": 2000,
+      "effects": [
+        {
+          "text": "1x por turno, na sua Main: 1 monstro inimigo perde 300 ATK até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "image": {
+        "src": "assets/cards/nexo-primordial.svg",
+        "alt": "Nexo Primordial"
+      }
+    },
+    {
+      "id": "farol-afogado",
+      "name": "Farol Afogado",
+      "rarity": "rara",
+      "kind": "tower",
+      "def": 1800,
+      "effects": [
+        {
+          "text": "Quando um Abissal seu destrói um monstro em batalha: o jogador oponente perde 200 HP.",
+          "implemented": false
+        }
+      ],
+      "image": {
+        "src": "assets/cards/farol-afogado.svg",
+        "alt": "Farol Afogado"
+      }
+    },
+    {
+      "id": "colmeia-viva",
+      "name": "Colmeia Viva",
+      "rarity": "rara",
+      "kind": "tower",
+      "def": 1600,
+      "effects": [
+        {
+          "text": "Seus Enxames ganham +100 ATK e +100 DEF.",
+          "implemented": true
+        }
+      ],
+      "image": {
+        "src": "assets/cards/colmeia-viva.svg",
+        "alt": "Colmeia Viva"
+      }
+    },
+    {
+      "id": "caldeira-rubra",
+      "name": "Caldeira Rubra",
+      "rarity": "incomum",
+      "kind": "biome",
+      "effects": [
+        {
+          "text": "Todos os Dragões ganham +200 ATK. Todos os Elfos perdem 200 ATK.",
+          "implemented": false
+        }
+      ],
+      "image": {
+        "src": "assets/cards/caldeira-rubra.svg",
+        "alt": "Caldeira Rubra"
+      }
+    },
+    {
+      "id": "pico-gelido",
+      "name": "Pico Gélido",
+      "rarity": "incomum",
+      "kind": "biome",
+      "effects": [
+        {
+          "text": "Todos os Anões ganham +200 DEF. Todas as Bestas perdem 200 ATK.",
+          "implemented": false
+        }
+      ],
+      "image": {
+        "src": "assets/cards/pico-gelido.svg",
+        "alt": "Pico Gélido"
+      }
+    },
+    {
+      "id": "jardim-de-petalas",
+      "name": "Jardim de Pétalas",
+      "rarity": "incomum",
+      "kind": "biome",
+      "effects": [
+        {
+          "text": "Todos os Elfos ganham +200 ATK. Todos os Abissais perdem 200 ATK.",
+          "implemented": false
+        }
+      ],
+      "image": {
+        "src": "assets/cards/jardim-de-petalas.svg",
+        "alt": "Jardim de Pétalas"
+      }
+    },
+    {
+      "id": "sopro-ancestral",
+      "name": "Sopro Ancestral",
+      "rarity": "rara",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "1 monstro inimigo perde 800 ATK até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "image": {
+        "src": "assets/cards/sopro-ancestral.svg",
+        "alt": "Sopro Ancestral"
+      }
+    },
+    {
+      "id": "chamado-da-matilha",
+      "name": "Chamado da Matilha",
+      "rarity": "incomum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Se você controla 2 ou mais Bestas: compre 2 cartas.",
+          "implemented": true
+        }
+      ],
+      "image": {
+        "src": "assets/cards/chamado-da-matilha.svg",
+        "alt": "Chamado da Matilha"
+      }
+    },
+    {
+      "id": "engrenagem-sobressalente",
+      "name": "Engrenagem Sobressalente",
+      "rarity": "comum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Seus Autômatos ganham +300 DEF até o fim do próximo turno do oponente.",
+          "implemented": false
+        }
+      ],
+      "image": {
+        "src": "assets/cards/engrenagem-sobressalente.svg",
+        "alt": "Engrenagem Sobressalente"
+      }
+    },
+    {
+      "id": "bencao-celeste",
+      "name": "Bênção Celeste",
+      "rarity": "incomum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Você recupera 600 HP. Se você controla um Anjo, recupera 1200 HP em vez disso.",
+          "implemented": true
+        }
+      ],
+      "image": {
+        "src": "assets/cards/bencao-celeste.svg",
+        "alt": "Bênção Celeste"
+      }
+    },
+    {
+      "id": "enxame-furioso",
+      "name": "Enxame Furioso",
+      "rarity": "incomum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Até o fim do turno, seus Enxames ganham +100 ATK por cada Enxame que você controla.",
+          "implemented": true
+        }
+      ],
+      "image": {
+        "src": "assets/cards/enxame-furioso.svg",
+        "alt": "Enxame Furioso"
+      }
+    },
+    {
+      "id": "raizes-prendedoras",
+      "name": "Raízes Prendedoras",
+      "rarity": "comum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro inimigo declara ataque: ele perde 600 ATK até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "image": {
+        "src": "assets/cards/raizes-prendedoras.svg",
+        "alt": "Raízes Prendedoras"
+      }
+    },
+    {
+      "id": "corrente-abissal",
+      "name": "Corrente Abissal",
+      "rarity": "incomum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro inimigo ataca você diretamente: anule o ataque.",
+          "implemented": false
+        }
+      ],
+      "image": {
+        "src": "assets/cards/corrente-abissal.svg",
+        "alt": "Corrente Abissal"
+      }
+    },
+    {
+      "id": "runa-de-retorno",
+      "name": "Runa de Retorno",
+      "rarity": "rara",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro seu é destruído em batalha: compre 1 carta.",
+          "implemented": false
+        }
+      ],
+      "image": {
+        "src": "assets/cards/runa-de-retorno.svg",
+        "alt": "Runa de Retorno"
+      }
+    },
+    {
+      "id": "paladino-alado",
+      "name": "Paladino Alado",
+      "rarity": "epica",
+      "kind": "monster",
+      "level": 6,
+      "atk": 2200,
+      "def": 2200,
+      "tags": [
+        "HUMAN",
+        "ANGEL",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [
+        "provocar"
+      ],
+      "effects": [
+        {
+          "text": "Provocar.",
+          "implemented": true
+        },
+        {
+          "text": "1x por turno, na sua Main: você recupera 400 HP.",
+          "implemented": true
+        }
+      ],
+      "image": {
+        "src": "assets/cards/paladino-alado.svg",
+        "alt": "Paladino Alado"
+      }
+    },
+    {
+      "id": "arqueiro-runico",
+      "name": "Arqueiro Rúnico",
+      "rarity": "epica",
+      "kind": "monster",
+      "level": 6,
+      "atk": 2200,
+      "def": 1800,
+      "tags": [
+        "ELF",
+        "DWARF",
+        "ARCHER"
+      ],
+      "class": "ARCHER",
+      "keywords": [
+        "ataqueTorre"
+      ],
+      "effects": [
+        {
+          "text": "Pode atacar a Torre inimiga mesmo havendo monstros inimigos.",
+          "implemented": true
+        },
+        {
+          "text": "Ao ser invocado: a Torre inimiga perde 500 DEF até o fim do turno.",
+          "implemented": true
+        }
+      ],
+      "image": {
+        "src": "assets/cards/arqueiro-runico.svg",
+        "alt": "Arqueiro Rúnico"
+      }
+    },
+    {
+      "id": "quimera-mecanica",
+      "name": "Quimera Mecânica",
+      "rarity": "epica",
+      "kind": "monster",
+      "level": 7,
+      "atk": 2500,
+      "def": 2300,
+      "tags": [
+        "BEAST",
+        "AUTOMATON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [
+        "impeto",
+        "perfurar"
+      ],
+      "effects": [
+        {
+          "text": "Ímpeto.",
+          "implemented": true
+        },
+        {
+          "text": "Perfurar.",
+          "implemented": true
+        }
+      ],
+      "image": {
+        "src": "assets/cards/quimera-mecanica.svg",
+        "alt": "Quimera Mecânica"
+      }
+    },
+    {
+      "id": "tormenta-das-profundezas",
+      "name": "Tormenta das Profundezas",
+      "rarity": "epica",
+      "kind": "monster",
+      "level": 7,
+      "atk": 2400,
+      "def": 2000,
+      "tags": [
+        "ELEMENTAL",
+        "ABYSSAL",
+        "MAGE"
+      ],
+      "class": "MAGE",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "Ao ser invocado: todos os monstros inimigos perdem 400 ATK até o fim do turno.",
+          "implemented": true
+        }
+      ],
+      "image": {
+        "src": "assets/cards/tormenta-das-profundezas.svg",
+        "alt": "Tormenta das Profundezas"
+      }
+    },
+    {
+      "id": "alabardeiro-da-vigilia",
+      "name": "Alabardeiro da Vigília",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2500,
+      "def": 1600,
+      "tags": [
+        "HUMAN",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "A alabarda é pesada; o juramento, mais ainda.",
+      "image": {
+        "src": "assets/cards/alabardeiro-da-vigilia.svg",
+        "alt": "Alabardeiro da Vigília"
+      }
+    },
+    {
+      "id": "juramento-da-cidadela",
+      "name": "Juramento da Cidadela",
+      "rarity": "incomum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Se você controla um Humano: seus monstros ganham +300 ATK até o fim do turno.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um só brado, e a fileira inteira lembra por que ficou.",
+      "image": {
+        "src": "assets/cards/juramento-da-cidadela.svg",
+        "alt": "Juramento da Cidadela"
+      }
+    },
+    {
+      "id": "cria-das-fuligens",
+      "name": "Cria das Fuligens",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 2,
+      "atk": 1200,
+      "def": 800,
+      "tags": [
+        "DRAGON",
+        "ASSASSIN"
+      ],
+      "class": "ASSASSIN",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Pequena demais pro ninho, rápida demais pra presa.",
+      "image": {
+        "src": "assets/cards/cria-das-fuligens.svg",
+        "alt": "Cria das Fuligens"
+      }
+    },
+    {
+      "id": "guarda-ninho",
+      "name": "Guarda-Ninho",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 4,
+      "atk": 1600,
+      "def": 1200,
+      "tags": [
+        "DRAGON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Quem se aproxima do ovo aprende, tarde, que ele tem dono.",
+      "image": {
+        "src": "assets/cards/guarda-ninho.svg",
+        "alt": "Guarda-Ninho"
+      }
+    },
+    {
+      "id": "pele-de-escamas",
+      "name": "Pele de Escamas",
+      "rarity": "comum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um Dragão seu é escolhido como alvo de um ataque: ele ganha +700 DEF até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "A pele velha não se descarta: vira escudo.",
+      "image": {
+        "src": "assets/cards/pele-de-escamas.svg",
+        "alt": "Pele de Escamas"
+      }
+    },
+    {
+      "id": "lamento-da-cripta",
+      "name": "Lamento da Cripta",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 2,
+      "atk": 1000,
+      "def": 1200,
+      "tags": [
+        "UNDEAD",
+        "MAGE"
+      ],
+      "class": "MAGE",
+      "keywords": [],
+      "effects": [],
+      "flavor": "O choro ainda ecoa, mesmo sem garganta.",
+      "image": {
+        "src": "assets/cards/lamento-da-cripta.svg",
+        "alt": "Lamento da Cripta"
+      }
+    },
+    {
+      "id": "cavaleiro-de-cinzas",
+      "name": "Cavaleiro de Cinzas",
+      "rarity": "rara",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2200,
+      "def": 1600,
+      "tags": [
+        "UNDEAD",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [
+        "perfurar"
+      ],
+      "effects": [
+        {
+          "text": "Perfurar.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Caiu em combate; levantou em cinza.",
+      "image": {
+        "src": "assets/cards/cavaleiro-de-cinzas.svg",
+        "alt": "Cavaleiro de Cinzas"
+      }
+    },
+    {
+      "id": "ultimo-alento",
+      "name": "Último Alento",
+      "rarity": "incomum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Você recupera 400 HP. Se um Morto-Vivo seu foi destruído neste turno, recupera 800 HP em vez disso.",
+          "implemented": false
+        }
+      ],
+      "flavor": "O fim de um é o fôlego do outro.",
+      "image": {
+        "src": "assets/cards/ultimo-alento.svg",
+        "alt": "Último Alento"
+      }
+    },
+    {
+      "id": "cao-do-limiar",
+      "name": "Cão do Limiar",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1600,
+      "def": 800,
+      "tags": [
+        "DEMON",
+        "ASSASSIN"
+      ],
+      "class": "ASSASSIN",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Não late. Só espera o contrato ser quebrado.",
+      "image": {
+        "src": "assets/cards/cao-do-limiar.svg",
+        "alt": "Cão do Limiar"
+      }
+    },
+    {
+      "id": "sibilante-do-contrato",
+      "name": "Sibilante do Contrato",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 4,
+      "atk": 1700,
+      "def": 1100,
+      "tags": [
+        "DEMON",
+        "MAGE"
+      ],
+      "class": "MAGE",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Cada cláusula sussurrada custa um nome.",
+      "image": {
+        "src": "assets/cards/sibilante-do-contrato.svg",
+        "alt": "Sibilante do Contrato"
+      }
+    },
+    {
+      "id": "varkhul-o-jugo",
+      "name": "Varkhul, o Jugo",
+      "rarity": "epica",
+      "kind": "monster",
+      "level": 7,
+      "atk": 2600,
+      "def": 2100,
+      "tags": [
+        "DEMON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [
+        "perfurar"
+      ],
+      "effects": [
+        {
+          "text": "Perfurar.",
+          "implemented": true
+        },
+        {
+          "text": "1x por turno, na sua Main: pague 400 HP para que 1 Demônio seu ganhe +400 ATK até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "O jugo não se oferece. Ele se fecha.",
+      "image": {
+        "src": "assets/cards/varkhul-o-jugo.svg",
+        "alt": "Varkhul, o Jugo"
+      }
+    },
+    {
+      "id": "pacto-de-enxofre",
+      "name": "Pacto de Enxofre",
+      "rarity": "rara",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Pague 500 HP; 1 Demônio seu ganha +800 ATK até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "O fogo aceita o sangue. O resto é detalhe.",
+      "image": {
+        "src": "assets/cards/pacto-de-enxofre.svg",
+        "alt": "Pacto de Enxofre"
+      }
+    },
+    {
+      "id": "curandeira-do-musgo",
+      "name": "Curandeira do Musgo",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1000,
+      "def": 1400,
+      "tags": [
+        "ELF",
+        "CLERIC"
+      ],
+      "class": "CLERIC",
+      "keywords": [],
+      "effects": [],
+      "flavor": "O musgo fecha feridas que o ferro abriu.",
+      "image": {
+        "src": "assets/cards/curandeira-do-musgo.svg",
+        "alt": "Curandeira do Musgo"
+      }
+    },
+    {
+      "id": "cacadora-das-clareiras",
+      "name": "Caçadora das Clareiras",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2500,
+      "def": 1600,
+      "tags": [
+        "ELF",
+        "ARCHER"
+      ],
+      "class": "ARCHER",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Conhece cada clareira pelo silêncio que ela guarda. O passo errado é o último.",
+      "image": {
+        "src": "assets/cards/cacadora-das-clareiras.svg",
+        "alt": "Caçadora das Clareiras"
+      }
+    },
+    {
+      "id": "flecha-semente",
+      "name": "Flecha-Semente",
+      "rarity": "comum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "1 monstro inimigo perde 500 ATK até o fim do turno. Se você controla um Elfo, perde 800 ATK em vez disso.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Enterra no alvo e germina por dentro.",
+      "image": {
+        "src": "assets/cards/flecha-semente.svg",
+        "alt": "Flecha-Semente"
+      }
+    },
+    {
+      "id": "ladrao-de-veios",
+      "name": "Ladrão de Veios",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1500,
+      "def": 900,
+      "tags": [
+        "DWARF",
+        "ASSASSIN"
+      ],
+      "class": "ASSASSIN",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Leva o minério e, se precisar, o guarda.",
+      "image": {
+        "src": "assets/cards/ladrao-de-veios.svg",
+        "alt": "Ladrão de Veios"
+      }
+    },
+    {
+      "id": "forjador-de-runas",
+      "name": "Forjador de Runas",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2000,
+      "def": 2100,
+      "tags": [
+        "DWARF",
+        "MAGE"
+      ],
+      "class": "MAGE",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Cada golpe no ferro é também um verso, batido até a pedra aprender o nome dele.",
+      "image": {
+        "src": "assets/cards/forjador-de-runas.svg",
+        "alt": "Forjador de Runas"
+      }
+    },
+    {
+      "id": "martelo-da-forja",
+      "name": "Martelo da Forja",
+      "rarity": "comum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "1 Anão seu ganha +500 ATK e +500 DEF até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "O mesmo martelo que molda o aço, dobra a batalha.",
+      "image": {
+        "src": "assets/cards/martelo-da-forja.svg",
+        "alt": "Martelo da Forja"
+      }
+    },
+    {
+      "id": "lamina-do-juizo",
+      "name": "Lâmina do Juízo",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 4,
+      "atk": 1800,
+      "def": 1000,
+      "tags": [
+        "ANGEL",
+        "ASSASSIN"
+      ],
+      "class": "ASSASSIN",
+      "keywords": [],
+      "effects": [],
+      "flavor": "A sentença chega antes da pergunta.",
+      "image": {
+        "src": "assets/cards/lamina-do-juizo.svg",
+        "alt": "Lâmina do Juízo"
+      }
+    },
+    {
+      "id": "presbitero-da-luz",
+      "name": "Presbítero da Luz",
+      "rarity": "rara",
+      "kind": "monster",
+      "level": 5,
+      "atk": 1600,
+      "def": 2100,
+      "tags": [
+        "ANGEL",
+        "CLERIC"
+      ],
+      "class": "CLERIC",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "1x por turno, na sua Main: você recupera 400 HP.",
+          "implemented": true
+        }
+      ],
+      "flavor": "A bênção pesa tanto quanto o escudo.",
+      "image": {
+        "src": "assets/cards/presbitero-da-luz.svg",
+        "alt": "Presbítero da Luz"
+      }
+    },
+    {
+      "id": "veu-da-graca",
+      "name": "Véu da Graça",
+      "rarity": "incomum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro inimigo declara ataque: você recupera 600 HP e o atacante perde 400 ATK até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "A luz não impede o golpe: ela o atrasa o bastante.",
+      "image": {
+        "src": "assets/cards/veu-da-graca.svg",
+        "alt": "Véu da Graça"
+      }
+    },
+    {
+      "id": "estilete-de-cobre",
+      "name": "Estilete de Cobre",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 2,
+      "atk": 1200,
+      "def": 800,
+      "tags": [
+        "AUTOMATON",
+        "ASSASSIN"
+      ],
+      "class": "ASSASSIN",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Fino como agulha, certeiro como cálculo.",
+      "image": {
+        "src": "assets/cards/estilete-de-cobre.svg",
+        "alt": "Estilete de Cobre"
+      }
+    },
+    {
+      "id": "oraculo-de-engrenagens",
+      "name": "Oráculo de Engrenagens",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 5,
+      "atk": 1700,
+      "def": 2000,
+      "tags": [
+        "AUTOMATON",
+        "CLERIC"
+      ],
+      "class": "CLERIC",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "Ao ser invocado: se você controla outro Autômato, você recupera 600 HP.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Pergunta ao mecanismo; ele responde em giros.",
+      "image": {
+        "src": "assets/cards/oraculo-de-engrenagens.svg",
+        "alt": "Oráculo de Engrenagens"
+      }
+    },
+    {
+      "id": "trava-de-emergencia",
+      "name": "Trava de Emergência",
+      "rarity": "comum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro inimigo declara ataque: anule o ataque se você controla um Autômato.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Um clique, e o ataque perde o tempo.",
+      "image": {
+        "src": "assets/cards/trava-de-emergencia.svg",
+        "alt": "Trava de Emergência"
+      }
+    },
+    {
+      "id": "aguia-das-rajadas",
+      "name": "Águia das Rajadas",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1800,
+      "def": 600,
+      "tags": [
+        "BEAST",
+        "ARCHER"
+      ],
+      "class": "ARCHER",
+      "keywords": [],
+      "effects": [],
+      "flavor": "A rajada vem de cima; a presa nem ergue a cabeça.",
+      "image": {
+        "src": "assets/cards/aguia-das-rajadas.svg",
+        "alt": "Águia das Rajadas"
+      }
+    },
+    {
+      "id": "xama-urso",
+      "name": "Xamã-Urso",
+      "rarity": "rara",
+      "kind": "monster",
+      "level": 5,
+      "atk": 1800,
+      "def": 2000,
+      "tags": [
+        "BEAST",
+        "MAGE"
+      ],
+      "class": "MAGE",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "Ao ser invocado: compre 1 carta.",
+          "implemented": true
+        }
+      ],
+      "flavor": "O couro guarda a memória da floresta.",
+      "image": {
+        "src": "assets/cards/xama-urso.svg",
+        "alt": "Xamã-Urso"
+      }
+    },
+    {
+      "id": "presas-a-espreita",
+      "name": "Presas à Espreita",
+      "rarity": "incomum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro inimigo declara ataque: se você controla uma Besta, destrua o atacante se o ATK dele for 1600 ou menos.",
+          "implemented": false
+        }
+      ],
+      "flavor": "A estepe não corre atrás. Ela espera o passo errado.",
+      "image": {
+        "src": "assets/cards/presas-a-espreita.svg",
+        "alt": "Presas à Espreita"
+      }
+    },
+    {
+      "id": "dardo-de-granizo",
+      "name": "Dardo de Granizo",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1500,
+      "def": 900,
+      "tags": [
+        "ELEMENTAL",
+        "ARCHER"
+      ],
+      "class": "ARCHER",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Cada pedra no ar é uma ponta. O granizo não escolhe alvo: escolhe o chão.",
+      "image": {
+        "src": "assets/cards/dardo-de-granizo.svg",
+        "alt": "Dardo de Granizo"
+      }
+    },
+    {
+      "id": "colosso-de-magma",
+      "name": "Colosso de Magma",
+      "rarity": "rara",
+      "kind": "monster",
+      "level": 6,
+      "atk": 2400,
+      "def": 2000,
+      "tags": [
+        "ELEMENTAL",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [
+        "perfurar"
+      ],
+      "effects": [
+        {
+          "text": "Perfurar.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Anda devagar, mas o chão não esquece a passagem.",
+      "image": {
+        "src": "assets/cards/colosso-de-magma.svg",
+        "alt": "Colosso de Magma"
+      }
+    },
+    {
+      "id": "mare-contraria",
+      "name": "Maré Contrária",
+      "rarity": "comum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "1 monstro inimigo perde 600 ATK até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "A água vira, e o golpe já não chega inteiro.",
+      "image": {
+        "src": "assets/cards/mare-contraria.svg",
+        "alt": "Maré Contrária"
+      }
+    },
+    {
+      "id": "sacerdotisa-da-pressao",
+      "name": "Sacerdotisa da Pressão",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 900,
+      "def": 1500,
+      "tags": [
+        "ABYSSAL",
+        "CLERIC"
+      ],
+      "class": "CLERIC",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Reza no escuro, onde a pressão substitui o céu.",
+      "image": {
+        "src": "assets/cards/sacerdotisa-da-pressao.svg",
+        "alt": "Sacerdotisa da Pressão"
+      }
+    },
+    {
+      "id": "arpoador-das-fossas",
+      "name": "Arpoador das Fossas",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2500,
+      "def": 1600,
+      "tags": [
+        "ABYSSAL",
+        "ARCHER"
+      ],
+      "class": "ARCHER",
+      "keywords": [],
+      "effects": [],
+      "flavor": "A linha some na fossa; a ponta, não.",
+      "image": {
+        "src": "assets/cards/arpoador-das-fossas.svg",
+        "alt": "Arpoador das Fossas"
+      }
+    },
+    {
+      "id": "pressao-das-profundezas",
+      "name": "Pressão das Profundezas",
+      "rarity": "rara",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "O jogador oponente perde 400 HP. Se você controla um Abissal, perde 800 HP em vez disso.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Quanto mais fundo, menos ar, menos tempo.",
+      "image": {
+        "src": "assets/cards/pressao-das-profundezas.svg",
+        "alt": "Pressão das Profundezas"
+      }
+    },
+    {
+      "id": "operaria-de-elite",
+      "name": "Operária de Elite",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 4,
+      "atk": 1600,
+      "def": 1200,
+      "tags": [
+        "SWARM",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Não é maior que as irmãs: só mais exata.",
+      "image": {
+        "src": "assets/cards/operaria-de-elite.svg",
+        "alt": "Operária de Elite"
+      }
+    },
+    {
+      "id": "zangao-mestre",
+      "name": "Zangão-Mestre",
+      "rarity": "rara",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2000,
+      "def": 1200,
+      "tags": [
+        "SWARM",
+        "ASSASSIN"
+      ],
+      "class": "ASSASSIN",
+      "keywords": [
+        "impeto"
+      ],
+      "effects": [
+        {
+          "text": "Ímpeto.",
+          "implemented": true
+        }
+      ],
+      "flavor": "O primeiro a sair, o último a voltar.",
+      "image": {
+        "src": "assets/cards/zangao-mestre.svg",
+        "alt": "Zangão-Mestre"
+      }
+    },
+    {
+      "id": "nuvem-de-ferroes",
+      "name": "Nuvem de Ferrões",
+      "rarity": "incomum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro inimigo declara ataque: ele perde 200 ATK por cada Enxame que você controla, até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Não se vê o enxame. Só se sente.",
+      "image": {
+        "src": "assets/cards/nuvem-de-ferroes.svg",
+        "alt": "Nuvem de Ferrões"
+      }
+    },
+    {
+      "id": "erelim-o-renegado",
+      "name": "Erelim, o Renegado",
+      "rarity": "epica",
+      "kind": "monster",
+      "level": 6,
+      "atk": 2300,
+      "def": 2100,
+      "tags": [
+        "DEMON",
+        "ANGEL",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "Ao ser invocado: você recupera 400 HP e o jogador oponente perde 400 HP.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Uma asa ainda branca, a outra já queimada.",
+      "image": {
+        "src": "assets/cards/erelim-o-renegado.svg",
+        "alt": "Erelim, o Renegado"
+      }
+    },
+    {
+      "id": "serpe-da-ninhada",
+      "name": "Serpe da Ninhada",
+      "rarity": "epica",
+      "kind": "monster",
+      "level": 7,
+      "atk": 2400,
+      "def": 2100,
+      "tags": [
+        "DRAGON",
+        "SWARM",
+        "MAGE"
+      ],
+      "class": "MAGE",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "Ao ser invocada: todos os monstros inimigos perdem 300 ATK até o fim do turno.",
+          "implemented": true
+        }
+      ],
+      "flavor": "A cada escama que cai, nasce outra boca.",
+      "image": {
+        "src": "assets/cards/serpe-da-ninhada.svg",
+        "alt": "Serpe da Ninhada"
+      }
+    },
+    {
+      "id": "segundo-folego",
+      "name": "Segundo Fôlego",
+      "rarity": "comum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Compre 1 carta.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Quem para pra respirar ainda pode virar o jogo.",
+      "image": {
+        "src": "assets/cards/segundo-folego.svg",
+        "alt": "Segundo Fôlego"
+      }
+    },
+    {
+      "id": "troca-de-guarda",
+      "name": "Troca de Guarda",
+      "rarity": "comum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro seu é escolhido como alvo de um ataque: ele ganha +500 ATK e +500 DEF até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Um sai, o outro entra, e o golpe encontra aço novo.",
+      "image": {
+        "src": "assets/cards/troca-de-guarda.svg",
+        "alt": "Troca de Guarda"
+      }
+    },
+    {
+      "id": "lavrador-de-fronteira",
+      "name": "Lavrador de Fronteira",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 2,
+      "atk": 1100,
+      "def": 1000,
+      "tags": [
+        "HUMAN",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um lavrador que trocou a enxada por uma lança quando a fronteira pegou fogo.",
+      "image": {
+        "src": "assets/cards/lavrador-de-fronteira.svg",
+        "alt": "Lavrador de Fronteira"
+      }
+    },
+    {
+      "id": "pescador-do-porto-velho",
+      "name": "Pescador do Porto Velho",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1400,
+      "def": 1000,
+      "tags": [
+        "HUMAN",
+        "ARCHER"
+      ],
+      "class": "ARCHER",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um velho pescador que acerta um arpão em qualquer coisa que se mexa na água.",
+      "image": {
+        "src": "assets/cards/pescador-do-porto-velho.svg",
+        "alt": "Pescador do Porto Velho"
+      }
+    },
+    {
+      "id": "dragonete-de-lama",
+      "name": "Dragonete de Lama",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 1,
+      "atk": 800,
+      "def": 900,
+      "tags": [
+        "DRAGON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um filhote de dragão que ainda não cospe fogo, só lama quente.",
+      "image": {
+        "src": "assets/cards/dragonete-de-lama.svg",
+        "alt": "Dragonete de Lama"
+      }
+    },
+    {
+      "id": "batedor-de-asas-curtas",
+      "name": "Batedor de Asas Curtas",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1600,
+      "def": 800,
+      "tags": [
+        "DRAGON",
+        "ASSASSIN"
+      ],
+      "class": "ASSASSIN",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um dragão pequeno de asas curtas que voa baixo, rente às árvores.",
+      "image": {
+        "src": "assets/cards/batedor-de-asas-curtas.svg",
+        "alt": "Batedor de Asas Curtas"
+      }
+    },
+    {
+      "id": "rato-de-ossario",
+      "name": "Rato de Ossário",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 1,
+      "atk": 900,
+      "def": 800,
+      "tags": [
+        "UNDEAD",
+        "ASSASSIN"
+      ],
+      "class": "ASSASSIN",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um rato esquelético que ainda rói os ossos do cemitério antigo.",
+      "image": {
+        "src": "assets/cards/rato-de-ossario.svg",
+        "alt": "Rato de Ossário"
+      }
+    },
+    {
+      "id": "capeta-de-fornalha",
+      "name": "Capeta de Fornalha",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 2,
+      "atk": 1200,
+      "def": 900,
+      "tags": [
+        "DEMON",
+        "ASSASSIN"
+      ],
+      "class": "ASSASSIN",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um demônio pequeno que vive dentro de fornalhas e queima quem abre a porta.",
+      "image": {
+        "src": "assets/cards/capeta-de-fornalha.svg",
+        "alt": "Capeta de Fornalha"
+      }
+    },
+    {
+      "id": "guarda-do-portao-rubro",
+      "name": "Guarda do Portão Rubro",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1000,
+      "def": 1400,
+      "tags": [
+        "DEMON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um demônio de chifres largos que vigia um portão de ferro em brasa.",
+      "image": {
+        "src": "assets/cards/guarda-do-portao-rubro.svg",
+        "alt": "Guarda do Portão Rubro"
+      }
+    },
+    {
+      "id": "colhedora-de-orvalho",
+      "name": "Colhedora de Orvalho",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 2,
+      "atk": 900,
+      "def": 1200,
+      "tags": [
+        "ELF",
+        "CLERIC"
+      ],
+      "class": "CLERIC",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma elfa que acorda antes do sol para colher o orvalho das folhas.",
+      "image": {
+        "src": "assets/cards/colhedora-de-orvalho.svg",
+        "alt": "Colhedora de Orvalho"
+      }
+    },
+    {
+      "id": "aprendiz-de-fole",
+      "name": "Aprendiz de Fole",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 1,
+      "atk": 700,
+      "def": 1000,
+      "tags": [
+        "DWARF",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um anão novo que passa o dia soprando o fole da forja do mestre.",
+      "image": {
+        "src": "assets/cards/aprendiz-de-fole.svg",
+        "alt": "Aprendiz de Fole"
+      }
+    },
+    {
+      "id": "novica-das-penas",
+      "name": "Noviça das Penas",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 2,
+      "atk": 1000,
+      "def": 1100,
+      "tags": [
+        "ANGEL",
+        "CLERIC"
+      ],
+      "class": "CLERIC",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma anja aprendiz que ainda tropeça nas próprias asas ao pousar.",
+      "image": {
+        "src": "assets/cards/novica-das-penas.svg",
+        "alt": "Noviça das Penas"
+      }
+    },
+    {
+      "id": "carroca-blindada-a-vapor",
+      "name": "Carroça Blindada a Vapor",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1100,
+      "def": 1300,
+      "tags": [
+        "AUTOMATON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma carroça de ferro movida a vapor que leva soldados até a linha de frente.",
+      "image": {
+        "src": "assets/cards/carroca-blindada-a-vapor.svg",
+        "alt": "Carroça Blindada a Vapor"
+      }
+    },
+    {
+      "id": "texugo-cavador",
+      "name": "Texugo Cavador",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 1,
+      "atk": 900,
+      "def": 800,
+      "tags": [
+        "BEAST",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um texugo teimoso que cava túneis embaixo de qualquer muralha.",
+      "image": {
+        "src": "assets/cards/texugo-cavador.svg",
+        "alt": "Texugo Cavador"
+      }
+    },
+    {
+      "id": "seixo-rolante",
+      "name": "Seixo Rolante",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 2,
+      "atk": 900,
+      "def": 1200,
+      "tags": [
+        "ELEMENTAL",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma pedra viva que desce a montanha rolando e nunca para no mesmo lugar.",
+      "image": {
+        "src": "assets/cards/seixo-rolante.svg",
+        "alt": "Seixo Rolante"
+      }
+    },
+    {
+      "id": "caranguejo-de-breu",
+      "name": "Caranguejo de Breu",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 1,
+      "atk": 600,
+      "def": 1100,
+      "tags": [
+        "ABYSSAL",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um caranguejo negro de casca dura que vive no fundo escuro do mar.",
+      "image": {
+        "src": "assets/cards/caranguejo-de-breu.svg",
+        "alt": "Caranguejo de Breu"
+      }
+    },
+    {
+      "id": "formiga-carregadora",
+      "name": "Formiga Carregadora",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 2,
+      "atk": 1000,
+      "def": 1100,
+      "tags": [
+        "SWARM",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma formiga gigante que carrega pedras dez vezes maiores que ela.",
+      "image": {
+        "src": "assets/cards/formiga-carregadora.svg",
+        "alt": "Formiga Carregadora"
+      }
+    },
+    {
+      "id": "draco-de-basalto",
+      "name": "Draco de Basalto",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2400,
+      "def": 1700,
+      "tags": [
+        "DRAGON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um dragão de escamas de pedra negra que dorme dentro de vulcões apagados.",
+      "image": {
+        "src": "assets/cards/draco-de-basalto.svg",
+        "alt": "Draco de Basalto"
+      }
+    },
+    {
+      "id": "bruto-de-enxofre",
+      "name": "Bruto de Enxofre",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2500,
+      "def": 1600,
+      "tags": [
+        "DEMON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um demônio enorme que cheira a enxofre e quebra escudos com as mãos.",
+      "image": {
+        "src": "assets/cards/bruto-de-enxofre.svg",
+        "alt": "Bruto de Enxofre"
+      }
+    },
+    {
+      "id": "cavaleira-do-cervo-branco",
+      "name": "Cavaleira do Cervo Branco",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2300,
+      "def": 1800,
+      "tags": [
+        "ELF",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma elfa de armadura de prata que monta um cervo branco pela floresta.",
+      "image": {
+        "src": "assets/cards/cavaleira-do-cervo-branco.svg",
+        "alt": "Cavaleira do Cervo Branco"
+      }
+    },
+    {
+      "id": "gigante-de-turfa",
+      "name": "Gigante de Turfa",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2000,
+      "def": 2100,
+      "tags": [
+        "ELEMENTAL",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um gigante feito de terra molhada e raízes, que cresce depois da chuva.",
+      "image": {
+        "src": "assets/cards/gigante-de-turfa.svg",
+        "alt": "Gigante de Turfa"
+      }
+    },
+    {
+      "id": "locomotiva-de-guerra",
+      "name": "Locomotiva de Guerra",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 6,
+      "atk": 2500,
+      "def": 1800,
+      "tags": [
+        "AUTOMATON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma locomotiva a vapor com lâminas na frente que corre sem precisar de trilhos.",
+      "image": {
+        "src": "assets/cards/locomotiva-de-guerra.svg",
+        "alt": "Locomotiva de Guerra"
+      }
+    },
+    {
+      "id": "tubarao-de-fossa",
+      "name": "Tubarão de Fossa",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 6,
+      "atk": 2500,
+      "def": 1800,
+      "tags": [
+        "ABYSSAL",
+        "ASSASSIN"
+      ],
+      "class": "ASSASSIN",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um tubarão cego das fossas que sente o cheiro de sangue a léguas.",
+      "image": {
+        "src": "assets/cards/tubarao-de-fossa.svg",
+        "alt": "Tubarão de Fossa"
+      }
+    },
+    {
+      "id": "cervejeiro-de-batalha",
+      "name": "Cervejeiro de Batalha",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 4,
+      "atk": 1200,
+      "def": 1200,
+      "tags": [
+        "DWARF",
+        "CLERIC"
+      ],
+      "class": "CLERIC",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "1x por turno, na sua Main: você recupera 300 HP.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um anão que leva um barril nas costas e serve cerveja aos feridos.",
+      "image": {
+        "src": "assets/cards/cervejeiro-de-batalha.svg",
+        "alt": "Cervejeiro de Batalha"
+      }
+    },
+    {
+      "id": "tecela-de-casulo",
+      "name": "Tecelã de Casulo",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 800,
+      "def": 1300,
+      "tags": [
+        "SWARM",
+        "CLERIC"
+      ],
+      "class": "CLERIC",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "Ao ser invocada: você recupera 300 HP.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Uma mariposa gigante que enrola os feridos em seda até sararem.",
+      "image": {
+        "src": "assets/cards/tecela-de-casulo.svg",
+        "alt": "Tecelã de Casulo"
+      }
+    },
+    {
+      "id": "bastiao-de-obsidiana",
+      "name": "Bastião de Obsidiana",
+      "rarity": "rara",
+      "kind": "monster",
+      "level": 6,
+      "atk": 1800,
+      "def": 2500,
+      "tags": [
+        "ELEMENTAL",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [
+        "provocar"
+      ],
+      "effects": [
+        {
+          "text": "Provocar.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um paredão vivo de vidro vulcânico que se põe na frente de qualquer golpe.",
+      "image": {
+        "src": "assets/cards/bastiao-de-obsidiana.svg",
+        "alt": "Bastião de Obsidiana"
+      }
+    },
+    {
+      "id": "arauto-da-lanca-solar",
+      "name": "Arauto da Lança Solar",
+      "rarity": "rara",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2100,
+      "def": 1400,
+      "tags": [
+        "ANGEL",
+        "ARCHER"
+      ],
+      "class": "ARCHER",
+      "keywords": [
+        "ataqueTorre"
+      ],
+      "effects": [
+        {
+          "text": "Pode atacar a Torre inimiga mesmo havendo monstros inimigos.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um anjo que arremessa lanças de luz por cima de qualquer muralha.",
+      "image": {
+        "src": "assets/cards/arauto-da-lanca-solar.svg",
+        "alt": "Arauto da Lança Solar"
+      }
+    },
+    {
+      "id": "barqueiro-do-rio-cinza",
+      "name": "Barqueiro do Rio Cinza",
+      "rarity": "rara",
+      "kind": "monster",
+      "level": 5,
+      "atk": 1900,
+      "def": 1700,
+      "tags": [
+        "UNDEAD",
+        "MAGE"
+      ],
+      "class": "MAGE",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "Ao ser invocado: compre 1 carta.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um barqueiro morto que atravessa almas e cobra uma moeda por viagem.",
+      "image": {
+        "src": "assets/cards/barqueiro-do-rio-cinza.svg",
+        "alt": "Barqueiro do Rio Cinza"
+      }
+    },
+    {
+      "id": "mamute-das-geleiras",
+      "name": "Mamute das Geleiras",
+      "rarity": "rara",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2100,
+      "def": 1700,
+      "tags": [
+        "BEAST",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "Ao ser invocado: 1 monstro inimigo perde 400 ATK até o fim do turno.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um mamute peludo cujo bramido faz os inimigos tremerem de frio.",
+      "image": {
+        "src": "assets/cards/mamute-das-geleiras.svg",
+        "alt": "Mamute das Geleiras"
+      }
+    },
+    {
+      "id": "velha-asa-de-cobre",
+      "name": "Velha Asa-de-Cobre",
+      "rarity": "epica",
+      "kind": "monster",
+      "level": 7,
+      "atk": 2700,
+      "def": 2200,
+      "tags": [
+        "DRAGON",
+        "MAGE"
+      ],
+      "class": "MAGE",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "Ao ser invocada: o jogador oponente perde 500 HP.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Uma dragoa anciã de escamas de cobre que guarda um tesouro de mil anos.",
+      "image": {
+        "src": "assets/cards/velha-asa-de-cobre.svg",
+        "alt": "Velha Asa-de-Cobre"
+      }
+    },
+    {
+      "id": "druida-da-galhada",
+      "name": "Druida da Galhada",
+      "rarity": "epica",
+      "kind": "monster",
+      "level": 6,
+      "atk": 2200,
+      "def": 1900,
+      "tags": [
+        "ELF",
+        "BEAST",
+        "CLERIC"
+      ],
+      "class": "CLERIC",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "1x por turno, na sua Main: você recupera 400 HP.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um elfo com galhada de cervo que fala com os animais da floresta.",
+      "image": {
+        "src": "assets/cards/druida-da-galhada.svg",
+        "alt": "Druida da Galhada"
+      }
+    },
+    {
+      "id": "racao-de-viagem",
+      "name": "Ração de Viagem",
+      "rarity": "comum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Você recupera 500 HP.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Pão duro, carne seca e um gole d'água: o bastante para mais um dia.",
+      "image": {
+        "src": "assets/cards/racao-de-viagem.svg",
+        "alt": "Ração de Viagem"
+      }
+    },
+    {
+      "id": "faisca-rasteira",
+      "name": "Faísca Rasteira",
+      "rarity": "comum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "O jogador oponente perde 300 HP.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Uma faísca que corre pelo chão e queima o pé de quem estiver na frente.",
+      "image": {
+        "src": "assets/cards/faisca-rasteira.svg",
+        "alt": "Faísca Rasteira"
+      }
+    },
+    {
+      "id": "neblina-densa",
+      "name": "Neblina Densa",
+      "rarity": "comum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "1 monstro inimigo perde 400 ATK até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Uma neblina tão grossa que ninguém enxerga a própria espada.",
+      "image": {
+        "src": "assets/cards/neblina-densa.svg",
+        "alt": "Neblina Densa"
+      }
+    },
+    {
+      "id": "afiar-laminas",
+      "name": "Afiar Lâminas",
+      "rarity": "incomum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "1 monstro seu ganha +500 ATK até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Pedra de amolar, três passadas, e o fio volta a cortar.",
+      "image": {
+        "src": "assets/cards/afiar-laminas.svg",
+        "alt": "Afiar Lâminas"
+      }
+    },
+    {
+      "id": "reconhecimento",
+      "name": "Reconhecimento",
+      "rarity": "rara",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Compre 2 cartas.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um batedor volta da mata com o mapa inteiro do acampamento inimigo.",
+      "image": {
+        "src": "assets/cards/reconhecimento.svg",
+        "alt": "Reconhecimento"
+      }
+    },
+    {
+      "id": "rede-de-caca",
+      "name": "Rede de Caça",
+      "rarity": "comum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro inimigo declara ataque: ele perde 500 ATK até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Uma rede de corda grossa escondida embaixo das folhas.",
+      "image": {
+        "src": "assets/cards/rede-de-caca.svg",
+        "alt": "Rede de Caça"
+      }
+    },
+    {
+      "id": "escudo-improvisado",
+      "name": "Escudo Improvisado",
+      "rarity": "incomum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro seu é escolhido como alvo de um ataque: ele ganha +600 DEF até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Uma porta arrancada da taverna serve de escudo na hora do aperto.",
+      "image": {
+        "src": "assets/cards/escudo-improvisado.svg",
+        "alt": "Escudo Improvisado"
+      }
+    },
+    {
+      "id": "laco-de-corda",
+      "name": "Laço de Corda",
+      "rarity": "incomum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro inimigo Nível 4 ou menor declara ataque: anule o ataque.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Um laço de corda amarrado entre duas árvores, na altura do tornozelo.",
+      "image": {
+        "src": "assets/cards/laco-de-corda.svg",
+        "alt": "Laço de Corda"
+      }
+    },
+    {
+      "id": "desabamento",
+      "name": "Desabamento",
+      "rarity": "rara",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro inimigo com 2000 ATK ou menos declara ataque: destrua esse monstro.",
+          "implemented": false
+        }
+      ],
+      "flavor": "O teto da caverna cede bem em cima de quem entrou sem pedir licença.",
+      "image": {
+        "src": "assets/cards/desabamento.svg",
+        "alt": "Desabamento"
+      }
+    },
+    {
+      "id": "pajem-do-atalaia",
+      "name": "Pajem do Atalaia",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 1,
+      "atk": 800,
+      "def": 900,
+      "tags": [
+        "HUMAN",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um menino de lança curta que corre recados de uma torre à outra.",
+      "image": {
+        "src": "assets/cards/pajem-do-atalaia.svg",
+        "alt": "Pajem do Atalaia"
+      }
+    },
+    {
+      "id": "mosca-de-enxofre",
+      "name": "Mosca de Enxofre",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 1,
+      "atk": 1000,
+      "def": 700,
+      "tags": [
+        "DEMON",
+        "ASSASSIN"
+      ],
+      "class": "ASSASSIN",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um demônio do tamanho de uma mosca, feito de fumaça e cheiro de enxofre.",
+      "image": {
+        "src": "assets/cards/mosca-de-enxofre.svg",
+        "alt": "Mosca de Enxofre"
+      }
+    },
+    {
+      "id": "carrasco-de-cinza",
+      "name": "Carrasco de Cinza",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 4,
+      "atk": 1800,
+      "def": 1000,
+      "tags": [
+        "DEMON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um demônio alto, coberto de cinza, que leva uma machadinha em cada mão.",
+      "image": {
+        "src": "assets/cards/carrasco-de-cinza.svg",
+        "alt": "Carrasco de Cinza"
+      }
+    },
+    {
+      "id": "flechador-de-galho",
+      "name": "Flechador de Galho",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 1,
+      "atk": 1000,
+      "def": 700,
+      "tags": [
+        "ELF",
+        "ARCHER"
+      ],
+      "class": "ARCHER",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um elfo jovem que treina tiro em cima dos galhos mais finos da mata.",
+      "image": {
+        "src": "assets/cards/flechador-de-galho.svg",
+        "alt": "Flechador de Galho"
+      }
+    },
+    {
+      "id": "cantor-de-tunel",
+      "name": "Cantor de Túnel",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 2,
+      "atk": 1000,
+      "def": 1100,
+      "tags": [
+        "DWARF",
+        "CLERIC"
+      ],
+      "class": "CLERIC",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um anão que canta no escuro da mina para o túnel não desabar.",
+      "image": {
+        "src": "assets/cards/cantor-de-tunel.svg",
+        "alt": "Cantor de Túnel"
+      }
+    },
+    {
+      "id": "aprendiz-do-coro",
+      "name": "Aprendiz do Coro",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 1,
+      "atk": 700,
+      "def": 1000,
+      "tags": [
+        "ANGEL",
+        "CLERIC"
+      ],
+      "class": "CLERIC",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um anjo criança que ainda erra as notas no coro da aurora.",
+      "image": {
+        "src": "assets/cards/aprendiz-do-coro.svg",
+        "alt": "Aprendiz do Coro"
+      }
+    },
+    {
+      "id": "mula-de-carga-mecanica",
+      "name": "Mula de Carga Mecânica",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 2,
+      "atk": 800,
+      "def": 1200,
+      "tags": [
+        "AUTOMATON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma mula de ferro movida a vapor que carrega caixas de munição até a frente.",
+      "image": {
+        "src": "assets/cards/mula-de-carga-mecanica.svg",
+        "alt": "Mula de Carga Mecânica"
+      }
+    },
+    {
+      "id": "sentinela-de-rebites",
+      "name": "Sentinela de Rebites",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 4,
+      "atk": 1300,
+      "def": 1500,
+      "tags": [
+        "AUTOMATON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um autômato quadrado, cheio de rebites, que fica parado na porta do depósito.",
+      "image": {
+        "src": "assets/cards/sentinela-de-rebites.svg",
+        "alt": "Sentinela de Rebites"
+      }
+    },
+    {
+      "id": "cabra-das-encostas",
+      "name": "Cabra das Encostas",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 2,
+      "atk": 1200,
+      "def": 900,
+      "tags": [
+        "BEAST",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma cabra de chifre torto que sobe encostas que nenhum soldado consegue subir.",
+      "image": {
+        "src": "assets/cards/cabra-das-encostas.svg",
+        "alt": "Cabra das Encostas"
+      }
+    },
+    {
+      "id": "gota-de-geada",
+      "name": "Gota de Geada",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 1,
+      "atk": 900,
+      "def": 800,
+      "tags": [
+        "ELEMENTAL",
+        "ASSASSIN"
+      ],
+      "class": "ASSASSIN",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma gota de gelo vivo que corta a pele de quem a encosta.",
+      "image": {
+        "src": "assets/cards/gota-de-geada.svg",
+        "alt": "Gota de Geada"
+      }
+    },
+    {
+      "id": "lula-da-sombra",
+      "name": "Lula da Sombra",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1100,
+      "def": 1300,
+      "tags": [
+        "ABYSSAL",
+        "MAGE"
+      ],
+      "class": "MAGE",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma lula preta que acende uma luz fraca no fundo do porto.",
+      "image": {
+        "src": "assets/cards/lula-da-sombra.svg",
+        "alt": "Lula da Sombra"
+      }
+    },
+    {
+      "id": "escaravelho-couracado",
+      "name": "Escaravelho Couraçado",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 4,
+      "atk": 1500,
+      "def": 1300,
+      "tags": [
+        "SWARM",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um escaravelho do tamanho de um escudo, com a casca dura como capacete.",
+      "image": {
+        "src": "assets/cards/escaravelho-couracado.svg",
+        "alt": "Escaravelho Couraçado"
+      }
+    },
+    {
+      "id": "coveiro-das-valas",
+      "name": "Coveiro das Valas",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1000,
+      "def": 1400,
+      "tags": [
+        "UNDEAD",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um morto com uma pá nas mãos que ainda cava valas no campo de batalha.",
+      "image": {
+        "src": "assets/cards/coveiro-das-valas.svg",
+        "alt": "Coveiro das Valas"
+      }
+    },
+    {
+      "id": "cinza-rastejante",
+      "name": "Cinza Rastejante",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1600,
+      "def": 800,
+      "tags": [
+        "DRAGON",
+        "ASSASSIN"
+      ],
+      "class": "ASSASSIN",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma lagartixa de fumaça que rasteja pelas pedras quentes da caldeira.",
+      "image": {
+        "src": "assets/cards/cinza-rastejante.svg",
+        "alt": "Cinza Rastejante"
+      }
+    },
+    {
+      "id": "capataz-de-galeria",
+      "name": "Capataz de Galeria",
+      "rarity": "comum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1400,
+      "def": 1000,
+      "tags": [
+        "DWARF",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um anão de voz grossa que manda na fila da galeria com um bastão de madeira.",
+      "image": {
+        "src": "assets/cards/capataz-de-galeria.svg",
+        "alt": "Capataz de Galeria"
+      }
+    },
+    {
+      "id": "quebra-rocha-da-mina",
+      "name": "Quebra-Rocha da Mina",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2200,
+      "def": 1800,
+      "tags": [
+        "DWARF",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um anão enorme com uma marreta que parte rocha o dia inteiro na mina.",
+      "image": {
+        "src": "assets/cards/quebra-rocha-da-mina.svg",
+        "alt": "Quebra-Rocha da Mina"
+      }
+    },
+    {
+      "id": "ariete-de-caldeira",
+      "name": "Aríete de Caldeira",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2400,
+      "def": 1600,
+      "tags": [
+        "AUTOMATON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma máquina de madeira e ferro, movida a caldeira, feita só para derrubar portões.",
+      "image": {
+        "src": "assets/cards/ariete-de-caldeira.svg",
+        "alt": "Aríete de Caldeira"
+      }
+    },
+    {
+      "id": "mordedor-de-quilhas",
+      "name": "Mordedor de Quilhas",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 6,
+      "atk": 2500,
+      "def": 1900,
+      "tags": [
+        "ABYSSAL",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Uma criatura de dentes longos que morde o fundo dos barcos na escuridão.",
+      "image": {
+        "src": "assets/cards/mordedor-de-quilhas.svg",
+        "alt": "Mordedor de Quilhas"
+      }
+    },
+    {
+      "id": "casulo-de-guerra",
+      "name": "Casulo de Guerra",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2000,
+      "def": 2000,
+      "tags": [
+        "SWARM",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um casulo do tamanho de um carro de boi, cheio de insetos prontos para sair.",
+      "image": {
+        "src": "assets/cards/casulo-de-guerra.svg",
+        "alt": "Casulo de Guerra"
+      }
+    },
+    {
+      "id": "asa-do-cume",
+      "name": "Asa do Cume",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 6,
+      "atk": 2500,
+      "def": 1900,
+      "tags": [
+        "DRAGON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um dragão de asas curtas que vive no alto do pico e raramente desce.",
+      "image": {
+        "src": "assets/cards/asa-do-cume.svg",
+        "alt": "Asa do Cume"
+      }
+    },
+    {
+      "id": "lanceiro-de-companhia",
+      "name": "Lanceiro de Companhia",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2500,
+      "def": 1500,
+      "tags": [
+        "HUMAN",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [],
+      "flavor": "Um soldado humano com lança longa que marcha no meio da companhia.",
+      "image": {
+        "src": "assets/cards/lanceiro-de-companhia.svg",
+        "alt": "Lanceiro de Companhia"
+      }
+    },
+    {
+      "id": "curandeiro-da-toca",
+      "name": "Curandeiro da Toca",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 4,
+      "atk": 1000,
+      "def": 1400,
+      "tags": [
+        "BEAST",
+        "CLERIC"
+      ],
+      "class": "CLERIC",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "1x por turno, na sua Main: você recupera 300 HP.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um bicho velho de pelo cinza que mora numa toca e trata feridas com folhas e barro.",
+      "image": {
+        "src": "assets/cards/curandeiro-da-toca.svg",
+        "alt": "Curandeiro da Toca"
+      }
+    },
+    {
+      "id": "corneta-da-guarnicao",
+      "name": "Corneta da Guarnição",
+      "rarity": "incomum",
+      "kind": "monster",
+      "level": 3,
+      "atk": 1100,
+      "def": 900,
+      "tags": [
+        "HUMAN",
+        "MAGE"
+      ],
+      "class": "MAGE",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "Ao ser invocado: compre 1 carta.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um corneteiro da muralha que toca um só recado: todo mundo no posto.",
+      "image": {
+        "src": "assets/cards/corneta-da-guarnicao.svg",
+        "alt": "Corneta da Guarnição"
+      }
+    },
+    {
+      "id": "talhador-do-bosque",
+      "name": "Talhador do Bosque",
+      "rarity": "rara",
+      "kind": "monster",
+      "level": 7,
+      "atk": 2700,
+      "def": 2100,
+      "tags": [
+        "ELF",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [
+        "perfurar"
+      ],
+      "effects": [
+        {
+          "text": "Perfurar.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um elfo de machado curto que abre caminho no bosque mais fechado.",
+      "image": {
+        "src": "assets/cards/talhador-do-bosque.svg",
+        "alt": "Talhador do Bosque"
+      }
+    },
+    {
+      "id": "baluarte-de-engrenagens",
+      "name": "Baluarte de Engrenagens",
+      "rarity": "rara",
+      "kind": "monster",
+      "level": 6,
+      "atk": 1800,
+      "def": 2400,
+      "tags": [
+        "AUTOMATON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [
+        "provocar"
+      ],
+      "effects": [
+        {
+          "text": "Provocar.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Uma torre baixa de engrenagens e chapas grossas, plantada no meio do pátio.",
+      "image": {
+        "src": "assets/cards/baluarte-de-engrenagens.svg",
+        "alt": "Baluarte de Engrenagens"
+      }
+    },
+    {
+      "id": "lingua-de-tumulo",
+      "name": "Língua-de-Túmulo",
+      "rarity": "rara",
+      "kind": "monster",
+      "level": 5,
+      "atk": 1900,
+      "def": 1600,
+      "tags": [
+        "UNDEAD",
+        "MAGE"
+      ],
+      "class": "MAGE",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "Ao ser invocado: 1 monstro inimigo perde 400 ATK até o fim do turno.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Uma língua solta que fala de dentro de um túmulo rachado.",
+      "image": {
+        "src": "assets/cards/lingua-de-tumulo.svg",
+        "alt": "Língua-de-Túmulo"
+      }
+    },
+    {
+      "id": "chama-fria",
+      "name": "Chama Fria",
+      "rarity": "rara",
+      "kind": "monster",
+      "level": 5,
+      "atk": 2000,
+      "def": 1500,
+      "tags": [
+        "ELEMENTAL",
+        "MAGE"
+      ],
+      "class": "MAGE",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "Ao ser invocado: todos os monstros inimigos perdem 300 ATK até o fim do turno.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Uma chama azul, fria ao toque, que queima sem fazer fumaça.",
+      "image": {
+        "src": "assets/cards/chama-fria.svg",
+        "alt": "Chama Fria"
+      }
+    },
+    {
+      "id": "gornak-sangue-de-ferro",
+      "name": "Gornak, Sangue-de-Ferro",
+      "rarity": "epica",
+      "kind": "monster",
+      "level": 6,
+      "atk": 2300,
+      "def": 2000,
+      "tags": [
+        "DWARF",
+        "AUTOMATON",
+        "WARRIOR"
+      ],
+      "class": "WARRIOR",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "Ao ser invocado: se você controla uma Torre, ela ganha +500 DEF até o fim do próximo turno do oponente.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Metade bigorna, metade anão: quando o golpe acerta, o sangue sai em fagulhas.",
+      "image": {
+        "src": "assets/cards/gornak-sangue-de-ferro.svg",
+        "alt": "Gornak, Sangue-de-Ferro"
+      }
+    },
+    {
+      "id": "custodio-das-nuvens",
+      "name": "Custódio das Nuvens",
+      "rarity": "epica",
+      "kind": "monster",
+      "level": 7,
+      "atk": 2500,
+      "def": 2300,
+      "tags": [
+        "ANGEL",
+        "CLERIC"
+      ],
+      "class": "CLERIC",
+      "keywords": [],
+      "effects": [
+        {
+          "text": "1x por turno, na sua Main: você recupera 500 HP.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um anjo alto, parado entre as nuvens, que cobre o campo com a própria sombra.",
+      "image": {
+        "src": "assets/cards/custodio-das-nuvens.svg",
+        "alt": "Custódio das Nuvens"
+      }
+    },
+    {
+      "id": "atadura-de-pano",
+      "name": "Atadura de Pano",
+      "rarity": "comum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Você recupera 400 HP.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um pedaço de pano limpo e um nó bem firme.",
+      "image": {
+        "src": "assets/cards/atadura-de-pano.svg",
+        "alt": "Atadura de Pano"
+      }
+    },
+    {
+      "id": "pedra-de-tropeco",
+      "name": "Pedra de Tropeço",
+      "rarity": "comum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "1 monstro inimigo perde 300 ATK até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Uma pedra solta no meio da trilha, bem no lugar do passo.",
+      "image": {
+        "src": "assets/cards/pedra-de-tropeco.svg",
+        "alt": "Pedra de Tropeço"
+      }
+    },
+    {
+      "id": "tocha-de-alarme",
+      "name": "Tocha de Alarme",
+      "rarity": "comum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Compre 1 carta.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Uma tocha erguida no alto do morro: o acampamento já sabe o que vem.",
+      "image": {
+        "src": "assets/cards/tocha-de-alarme.svg",
+        "alt": "Tocha de Alarme"
+      }
+    },
+    {
+      "id": "barricada-de-carrocas",
+      "name": "Barricada de Carroças",
+      "rarity": "incomum",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Sua Torre ganha +500 DEF até o fim do próximo turno do oponente.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Duas carroças viradas de lado, presas uma na outra com corrente.",
+      "image": {
+        "src": "assets/cards/barricada-de-carrocas.svg",
+        "alt": "Barricada de Carroças"
+      }
+    },
+    {
+      "id": "clamor-de-guerra",
+      "name": "Clamor de Guerra",
+      "rarity": "rara",
+      "kind": "spell",
+      "effects": [
+        {
+          "text": "Seus monstros ganham +300 ATK até o fim do turno.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Um grito só, e a fileira inteira aperta o passo.",
+      "image": {
+        "src": "assets/cards/clamor-de-guerra.svg",
+        "alt": "Clamor de Guerra"
+      }
+    },
+    {
+      "id": "buraco-encoberto",
+      "name": "Buraco Encoberto",
+      "rarity": "comum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro inimigo declara ataque: ele perde 400 ATK até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Um buraco no chão, coberto de folhas e gravetos.",
+      "image": {
+        "src": "assets/cards/buraco-encoberto.svg",
+        "alt": "Buraco Encoberto"
+      }
+    },
+    {
+      "id": "cavaletes-de-madeira",
+      "name": "Cavaletes de Madeira",
+      "rarity": "incomum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro seu é escolhido como alvo de um ataque: ele ganha +500 ATK e +300 DEF até o fim do turno.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Três paus cruzados com ponta, espetados na frente da fileira.",
+      "image": {
+        "src": "assets/cards/cavaletes-de-madeira.svg",
+        "alt": "Cavaletes de Madeira"
+      }
+    },
+    {
+      "id": "chuvisco-de-cinzas",
+      "name": "Chuvisco de Cinzas",
+      "rarity": "incomum",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro inimigo declara ataque: você recupera 400 HP.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Uma chuva fina de cinza quente que cai bem na hora do ataque.",
+      "image": {
+        "src": "assets/cards/chuvisco-de-cinzas.svg",
+        "alt": "Chuvisco de Cinzas"
+      }
+    },
+    {
+      "id": "desarme-do-golpe",
+      "name": "Desarme do Golpe",
+      "rarity": "rara",
+      "kind": "trap",
+      "effects": [
+        {
+          "text": "Quando um monstro inimigo com 1800 ATK ou menos declara ataque: anule o ataque.",
+          "implemented": false
+        }
+      ],
+      "flavor": "Uma corda puxada no pulso do atacante, bem na hora do golpe.",
+      "image": {
+        "src": "assets/cards/desarme-do-golpe.svg",
+        "alt": "Desarme do Golpe"
       }
     }
   ],

@@ -28,22 +28,31 @@ export async function seedCatalog(prisma: PrismaClient): Promise<{ readonly inse
   const file = JSON.parse(readFileSync(new URL("../../catalog/cards.json", import.meta.url), "utf8")) as { cards?: unknown };
   const cards = Array.isArray(file.cards) ? file.cards.filter(isSeedCard) : [];
   let inserted = 0;
+  let realigned = 0;
   for (const card of cards) {
     const existing = await prisma.cardRecord.findUnique({ where: { id: card.id } });
     if (existing !== null) {
+      // Só realinha a arte que ainda é a do repositório (placeholder .svg -> .webp); uploads do admin ficam.
+      const seeded = card.image?.src;
+      if (seeded !== undefined && existing.imagePath !== null && existing.imagePath.startsWith("assets/cards/") && existing.imagePath !== seeded) {
+        await prisma.cardRecord.update({ where: { id: card.id }, data: { imagePath: seeded } });
+        realigned += 1;
+      }
       continue;
     }
     await prisma.cardRecord.create({ data: toRecord(card) });
     inserted += 1;
   }
-  const versions = await prisma.catalogVersion.count();
-  if (versions > 0) {
+  const latest = await prisma.catalogVersion.findFirst({ orderBy: { version: "desc" } });
+  if (latest !== null && inserted === 0 && realigned === 0) {
     return { inserted, published: false };
   }
   const publishedCards = await prisma.cardRecord.findMany({ where: { status: "published" }, orderBy: { name: "asc" } });
   const publishedAt = new Date().toISOString();
-  const json = catalogDocument(1, publishedAt, publishedCards);
-  await prisma.catalogVersion.create({ data: { version: 1, publishedAt: new Date(publishedAt), json } });
+  // Banco já publicado e cartas novas: sobe uma versão nova do catálogo para o app baixar.
+  const version = latest === null ? 1 : latest.version + 1;
+  const json = catalogDocument(version, publishedAt, publishedCards);
+  await prisma.catalogVersion.create({ data: { version, publishedAt: new Date(publishedAt), json } });
   return { inserted, published: true };
 }
 
@@ -63,7 +72,7 @@ function toRecord(card: SeedCard): Prisma.CardRecordCreateInput {
     ...(card.keywords !== undefined ? { keywords: JSON.stringify(card.keywords) } : {}),
     ...(card.class !== undefined ? { cardClass: card.class } : {}),
     ...(card.race !== undefined ? { race: card.race } : {}),
-    ...(card.flavor !== undefined ? { flavor: card.flavor } : {}),
+    ...(card.flavor !== undefined && card.flavor.length > 0 ? { flavor: card.flavor } : {}),
   };
 }
 

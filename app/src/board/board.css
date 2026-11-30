@@ -404,6 +404,11 @@
   color: #5c5146;
 }
 
+/* Carta sem habilidade: o texto de história ocupa a caixa sozinho. */
+.card-flavor:first-child {
+  margin-top: 0;
+}
+
 .monster-stack {
   position: relative;
 }

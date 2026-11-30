@@ -1,4 +1,5 @@
 import { apiUrl } from "../api";
+import { ART_IDS } from "../../../src/catalog/artIds";
 import type { Card } from "../../../src/domain/index";
 import type { NameBand } from "./bands";
 import { monsterBand, towerBand } from "./bands";
@@ -9,15 +10,34 @@ export function resolveCardArt(src: string | undefined): string {
   if (src === undefined || src.length === 0) {
     return PLACEHOLDER_ART;
   }
-  // blob: é a arte escolhida no Criador de cartas antes de enviar (URL.createObjectURL).
-  // O catálogo antigo (servidor) ainda pode mandar o placeholder .svg; a arte real é .webp.
-  if (/^assets\/cards\/[^/]+\.svg$/.test(src)) {
-    return src.replace(/\.svg$/, ".webp");
+  // Catálogo antigo (servidor) ainda manda o placeholder .svg de carta que já tem arte: usa a .webp.
+  // Carta sem arte final (fora de ART_IDS) continua no .svg gerado.
+  const placeholder = /^assets\/cards\/([^/]+)\.svg$/.exec(src);
+  if (placeholder !== null && ART_IDS.has(placeholder[1] ?? "")) {
+    return `assets/cards/${placeholder[1]}.webp`;
   }
+  // blob: é a arte escolhida no Criador de cartas antes de enviar (URL.createObjectURL).
   if (src.startsWith("https://") || src.startsWith("assets/") || src.startsWith("blob:")) {
     return src;
   }
   return apiUrl(`/${src.replace(/^\//, "")}`);
+}
+
+/**
+ * Ordem de fallback da arte: a arte final (`<id>.webp`), depois o placeholder
+ * gerado (`<id>.svg`) e por fim o placeholder genérico. Assim o build não
+ * quebra enquanto as ilustrações dos lotes novos não chegam.
+ */
+export function cardArtFallbacks(src: string | undefined): readonly string[] {
+  const primary = resolveCardArt(src);
+  const chain = [primary];
+  if (src !== undefined && src.startsWith("assets/cards/") && src.endsWith(".webp") && primary !== PLACEHOLDER_ART) {
+    chain.push(resolveCardArt(`${src.slice(0, -".webp".length)}.svg`));
+  }
+  if (primary !== PLACEHOLDER_ART) {
+    chain.push(PLACEHOLDER_ART);
+  }
+  return chain;
 }
 
 export function renderCardFace(
@@ -44,7 +64,16 @@ export function renderCardFace(
   const art = document.createElement("div");
   art.className = "card-art";
   const image = document.createElement("img");
-  image.src = resolveCardArt(card.image?.src);
+  const sources = cardArtFallbacks(card.image?.src);
+  let attempt = 0;
+  image.addEventListener("error", () => {
+    attempt += 1;
+    const next = sources[attempt];
+    if (next !== undefined) {
+      image.src = next;
+    }
+  });
+  image.src = sources[0] ?? PLACEHOLDER_ART;
   image.alt = "";
   image.draggable = false;
   art.append(image);

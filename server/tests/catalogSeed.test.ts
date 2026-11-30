@@ -24,6 +24,9 @@ describe("catálogo inicial", () => {
     }
     const card = await prisma.cardRecord.findUnique({ where: { id: "recruta-da-muralha" } });
     expect(card?.id).toBe("recruta-da-muralha");
+    const turret = await prisma.cardRecord.findUnique({ where: { id: "torreta-mecanica" } });
+    expect(turret?.flavor).toBe("Uma torre mecânica movida a vapor com um canhão de baixo calibre");
+    expect(await prisma.cardRecord.count()).toBeGreaterThanOrEqual(217);
     await prisma.cardRecord.update({ where: { id: "recruta-da-muralha" }, data: { name: "Editado pelo Rick" } });
     await seedCatalog(prisma);
     const edited = await prisma.cardRecord.findUnique({ where: { id: "recruta-da-muralha" } });
