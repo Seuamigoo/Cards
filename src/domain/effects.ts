@@ -1,5 +1,5 @@
 import { DRAGAO_BRASA_ID, FILHOTE_BRASA_ID, scriptOf } from "./cardScripts";
-import type { GrantAura } from "./cardScripts";
+import type { GrantAura, OnActivate } from "./cardScripts";
 import { copyCard } from "./state";
 import type { Card, MonsterCard, MonsterInstance, PlayerState, TowerInstance } from "./state";
 
@@ -74,15 +74,43 @@ export function clearTemporary(player: FieldDraft): void {
   }
 }
 
-export function removeMonster(owner: FieldDraft, opponent: FieldDraft | null, zoneIndex: number, reason: "battle" | "leave"): void {
+/**
+ * Tira um monstro do campo. Materiais fundidos vão pro Limbo junto, exceto no
+ * Dragão Brasa (opção B): 1 Filhote fundido volta em Defesa pra zona que o
+ * Dragão deixou, sem contar como invocação. Se `zoneTaken` indicar que a zona
+ * vai ser ocupada (ex.: o Dragão foi tributo de uma invocação nessa zona), o
+ * Filhote vai pro Limbo. O gatilho de 300 HP do Filhote só dispara quando o
+ * próprio Filhote é destruído em batalha, nunca como material.
+ */
+export function removeMonster(
+  owner: FieldDraft,
+  opponent: FieldDraft | null,
+  zoneIndex: number,
+  reason: "battle" | "leave",
+  zoneTaken = false,
+): void {
   const slot = owner.monsterZone[zoneIndex];
   if (slot === null || slot === undefined) {
     return;
   }
   const zone = [...owner.monsterZone];
   zone[zoneIndex] = null;
+  let materials = slot.materials ?? [];
+  if (slot.card.id === DRAGAO_BRASA_ID && !zoneTaken) {
+    const returning = materials.findIndex((card) => card.id === FILHOTE_BRASA_ID);
+    const filhote = materials[returning];
+    if (filhote !== undefined) {
+      zone[zoneIndex] = {
+        card: filhote,
+        position: "defense",
+        summonedThisTurn: true,
+        changedPositionThisTurn: false,
+        attackedThisTurn: false,
+      };
+      materials = materials.filter((_, index) => index !== returning);
+    }
+  }
   owner.monsterZone = zone;
-  const materials = slot.materials ?? [];
   if (reason === "battle" && opponent !== null) {
     const damage = scriptOf(slot.card.id)?.onDestroyedInBattle ?? 0;
     if (damage > 0) {
@@ -122,13 +150,20 @@ export function applyOnSummon(owner: FieldDraft, opponent: FieldDraft, zoneIndex
       }
       return !drawCards(owner, summon.count);
     case "heal": {
+      if (summon.ifAnotherTag !== undefined && !controlsAnother(owner, zoneIndex, summon.ifAnotherTag)) {
+        return false;
+      }
       const times = summon.perTag === undefined ? 1 : countTag(owner, summon.perTag);
       owner.hp += summon.amount * times;
       return false;
     }
     case "damage":
       opponent.hp -= summon.amount;
-      return opponent.hp <= 0;
+      return false;
+    case "drain":
+      owner.hp += summon.amount;
+      opponent.hp -= summon.amount;
+      return false;
     case "debuffOne":
       if (targetZone !== null) {
         shiftAttack(opponent, targetZone, -summon.amount);
@@ -146,6 +181,50 @@ export function applyOnSummon(owner: FieldDraft, opponent: FieldDraft, zoneIndex
       throw new Error(`Efeito inválido: ${String(unexpected)}.`);
     }
   }
+}
+
+/**
+ * Resolve uma magia sem alvo. Devolve true se o dono tentou comprar com o deck
+ * vazio (derrota por deck, como no efeito de invocação).
+ */
+export function applySpell(owner: FieldDraft, opponent: FieldDraft, effect: OnActivate): boolean {
+  switch (effect.kind) {
+    case "heal":
+      owner.hp += pickAmount(owner, effect.amount, effect.ifTag, effect.boosted);
+      return false;
+    case "damage":
+      opponent.hp -= pickAmount(owner, effect.amount, effect.ifTag, effect.boosted);
+      return false;
+    case "draw":
+      if (effect.minTag !== undefined && countTag(owner, effect.minTag.tag) < effect.minTag.count) {
+        return false;
+      }
+      return !drawCards(owner, effect.count);
+    case "buffOwn": {
+      if (effect.ifTag !== undefined && countTag(owner, effect.ifTag) === 0) {
+        return false;
+      }
+      const times = effect.perTag === undefined ? 1 : countTag(owner, effect.perTag);
+      const tag = effect.tag;
+      owner.monsterZone.forEach((slot, index) => {
+        if (slot !== null && (tag === undefined || slot.card.tags.includes(tag))) {
+          shiftAttack(owner, index, effect.atk * times);
+        }
+      });
+      return false;
+    }
+    default: {
+      const unexpected: never = effect;
+      throw new Error(`Efeito inválido: ${String(unexpected)}.`);
+    }
+  }
+}
+
+function pickAmount(owner: FieldView, amount: number, ifTag: string | undefined, boosted: number | undefined): number {
+  if (ifTag !== undefined && boosted !== undefined && countTag(owner, ifTag) > 0) {
+    return boosted;
+  }
+  return amount;
 }
 
 export function applyHeal(owner: FieldDraft, zoneIndex: number): void {

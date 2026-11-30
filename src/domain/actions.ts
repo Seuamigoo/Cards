@@ -2,7 +2,7 @@ import { canDeclareAttack, getLegalTargets, skipsBattle } from "./combatRules";
 import type { AttackTarget } from "./combatRules";
 import { nextPhase } from "./phases";
 import { DRAGAO_BRASA_ID, FILHOTE_BRASA_ID, needsSummonTarget, scriptOf } from "./cardScripts";
-import { applyHeal, applyOnSummon, clearTemporary, effectiveAttack, effectiveDefense, effectiveTowerDefense, onBattleDestroy, removeMonster } from "./effects";
+import { applyHeal, applyOnSummon, applySpell, clearTemporary, effectiveAttack, effectiveDefense, effectiveTowerDefense, onBattleDestroy, removeMonster } from "./effects";
 import { AGULHA_CARD_ID, combinations, hasKeyword, isMestico, materialsCoverParents, parentRaces, tributesRequired } from "./rules";
 import { copyCard, opponentOf } from "./state";
 import type {
@@ -329,7 +329,7 @@ function applySummonMonster(state: BoardState, playerIndex: PlayerIndex, action:
     if (draft.monsterZone[tribute] === null || draft.monsterZone[tribute] === undefined) {
       return failure("Tributo inválido.");
     }
-    removeMonster(draft, null, tribute, "leave");
+    removeMonster(draft, null, tribute, "leave", tribute === action.zoneIndex);
   }
   const zoneSlots = [...draft.monsterZone];
   zoneSlots[action.zoneIndex] = {
@@ -419,7 +419,16 @@ function applyActivateSpellTrap(state: BoardState, playerIndex: PlayerIndex, zon
   zone[zoneIndex] = null;
   draft.spellTrapZone = zone;
   draft.limbo = [...draft.limbo, copyCard(card)];
-  return success(commitBoard(state, replacePlayer(state.players, playerIndex, commitPlayer(draft))));
+  const effect = card.kind === "spell" ? scriptOf(card.id)?.onActivate : undefined;
+  if (effect === undefined) {
+    return success(commitBoard(state, replacePlayer(state.players, playerIndex, commitPlayer(draft))));
+  }
+  const opponentIndex = opponentOf(playerIndex);
+  const opponent = draftOf(state.players[opponentIndex]);
+  const deckOut = applySpell(draft, opponent, effect);
+  const winner = deckOut ? opponentIndex : opponent.hp <= 0 ? playerIndex : draft.hp <= 0 ? opponentIndex : state.winner;
+  const players = replacePlayer(replacePlayer(state.players, playerIndex, commitPlayer(draft)), opponentIndex, commitPlayer(opponent));
+  return success(commitBoard(state, players, { winner }));
 }
 
 function applySummonTower(
@@ -818,15 +827,17 @@ function applyConverge(
   }
 
   const draft = draftOf(player);
-  const zoneSlots = [...draft.monsterZone];
   for (const zoneIndex of materials.zoneIndexes) {
-    const slot = zoneSlots[zoneIndex];
+    const slot = draft.monsterZone[zoneIndex];
     if (slot === null || slot === undefined) {
       return failure("Material de Convergência inválido.");
     }
-    zoneSlots[zoneIndex] = null;
-    draft.limbo = [...draft.limbo, copyCard(slot.card)];
+    removeMonster(draft, null, zoneIndex, "leave", zoneIndex === action.zoneIndex);
   }
+  if (draft.monsterZone[action.zoneIndex] !== null) {
+    return failure("A zona de monstro está ocupada.");
+  }
+  const zoneSlots = [...draft.monsterZone];
   if (materials.handIndex !== null) {
     const handCard = draft.hand[materials.handIndex];
     if (handCard === undefined || handCard.kind !== "monster") {
@@ -845,7 +856,12 @@ function applyConverge(
   draft.monsterZone = zoneSlots;
   draft.lineageDeck = withoutIndex(draft.lineageDeck, action.lineageIndex);
   draft.convergedThisTurn = true;
-  return success(commitBoard(state, replacePlayer(state.players, playerIndex, commitPlayer(draft))));
+  const opponentIndex = opponentOf(playerIndex);
+  const opponent = draftOf(state.players[opponentIndex]);
+  const deckOut = applyOnSummon(draft, opponent, action.zoneIndex, null);
+  const winner = deckOut ? opponentIndex : opponent.hp <= 0 ? playerIndex : state.winner;
+  const players = replacePlayer(replacePlayer(state.players, playerIndex, commitPlayer(draft)), opponentIndex, commitPlayer(opponent));
+  return success(commitBoard(state, players, { winner }));
 }
 
 function readConvergenceMaterials(

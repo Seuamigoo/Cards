@@ -140,18 +140,18 @@ function ok(result: { ok: boolean; error?: string }): void {
 describe("linha do tempo dos eventos", () => {
   it("invoca com posição, tributo ao Limbo, efeito e dano", () => {
     const spark = board({
-      ownHand: [monster("fagulha-viva", 200, 200, 2, ["ELEMENTAL", "MAGE"])],
+      ownHand: [monster("velha-asa-de-cobre", 200, 200, 2, ["DRAGON", "MAGE"])],
     });
     const sparkId = spark.getState().players[0].hand[0]?.instanceId ?? "";
     const sparkLines = trace(spark);
     ok(spark.dispatch({ type: "summonMonster", handIndex: 0, zoneIndex: 0, position: "defense", tributeZoneIndexes: [] }));
     expect(sparkLines).toEqual([
-      `monster:summoned p0 z0 defense fagulha-viva ${sparkId}`,
-      `effect:activated p0 z0 onSummon fagulha-viva ${sparkId}`,
-      "damage:dealt effect player p1 z- 200 -",
+      `monster:summoned p0 z0 defense velha-asa-de-cobre ${sparkId}`,
+      `effect:activated p0 z0 onSummon velha-asa-de-cobre ${sparkId}`,
+      "damage:dealt effect player p1 z- 500 -",
     ]);
     expect(spark.getState().players[0].monsterZone[0]?.card.instanceId).toBe(sparkId);
-    expect(spark.getState().players[1].hp).toBe(7800);
+    expect(spark.getState().players[1].hp).toBe(7500);
 
     const priest = board({
       ownHand: [monster("sacerdote-das-runas", 800, 1500, 4, ["DWARF", "CLERIC"])],
@@ -165,16 +165,16 @@ describe("linha do tempo dos eventos", () => {
     ]);
 
     const scout = board({
-      ownHand: [monster("batedora-da-folhagem", 900, 700, 3, ["ELF", "ARCHER"])],
+      ownHand: [monster("arqueiro-runico", 900, 700, 3, ["ELF", "DWARF", "ARCHER"])],
       enemyTower: tower("torre", 2000),
     });
     const scoutId = scout.getState().players[0].hand[0]?.instanceId ?? "";
     const scoutLines = trace(scout);
     ok(scout.dispatch({ type: "summonMonster", handIndex: 0, zoneIndex: 2, position: "attack", tributeZoneIndexes: [] }));
     expect(scoutLines).toEqual([
-      `monster:summoned p0 z2 attack batedora-da-folhagem ${scoutId}`,
-      `effect:activated p0 z2 onSummon batedora-da-folhagem ${scoutId}`,
-      "damage:dealt effect tower p1 z- 300 torre",
+      `monster:summoned p0 z2 attack arqueiro-runico ${scoutId}`,
+      `effect:activated p0 z2 onSummon arqueiro-runico ${scoutId}`,
+      "damage:dealt effect tower p1 z- 500 torre",
     ]);
 
     const mist = board({
@@ -467,7 +467,7 @@ describe("linha do tempo dos eventos", () => {
     ]);
   });
 
-  it("funde o Dragão Brasa e solta os materiais no Limbo sem disparar o Filhote", () => {
+  it("funde o Dragão Brasa e, ao sair, devolve 1 Filhote e solta os outros sem disparar o gatilho", () => {
     const hatch = (): MonsterInstance => placed(monster("filhote-de-brasa", 1100, 900, 3, ["DRAGON", "WARRIOR"]));
     const match = board({
       ownZone: [hatch(), hatch(), hatch()],
@@ -512,12 +512,14 @@ describe("linha do tempo dos eventos", () => {
       "materials:released",
       "card:sent",
       "card:sent",
-      "card:sent",
     ]);
     expect(battleLines[4]).toContain(`limbo monster z0 dragao-brasa ${dragonId}`);
-    expect(battleLines[5]).toContain(`[${materialIds.join(",")}]`);
-    expect(battleLines.slice(6).map((line) => line.split(" ")[5])).toEqual(["filhote-de-brasa", "filhote-de-brasa", "filhote-de-brasa"]);
-    expect(battleLines.slice(6).map((line) => line.split(" ")[6])).toEqual(materialIds);
+    expect(battleLines[5]).toContain(`[${materialIds.slice(1).join(",")}]`);
+    expect(battleLines.slice(6).map((line) => line.split(" ")[5])).toEqual(["filhote-de-brasa", "filhote-de-brasa"]);
+    expect(battleLines.slice(6).map((line) => line.split(" ")[6])).toEqual(materialIds.slice(1));
+    const back = battle.getState().players[1].monsterZone[0];
+    expect(back?.card.instanceId).toBe(materialIds[0]);
+    expect(back?.position).toBe("defense");
     expect(battle.getState().players[0].hp).toBe(8000);
   });
 

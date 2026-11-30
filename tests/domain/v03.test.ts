@@ -75,7 +75,7 @@ describe("lote v0.3", () => {
     expect(applyAction(fused.state, 0, { type: "fuseBrasa", handIndex: 0, zoneIndex: 1, position: "attack", materialZoneIndexes: [0, 1, 2] }).ok).toBe(false);
   });
 
-  it("não dispara o Filhote na fusão nem quando o Dragão vai ao Limbo, e solta 4 cartas", () => {
+  it("não dispara o Filhote na fusão nem quando o Dragão sai, e devolve 1 Filhote em Defesa (opção B)", () => {
     const state = field(3, [placed(filhote())], []);
     const battle: BoardState = {
       ...state,
@@ -124,8 +124,10 @@ describe("lote v0.3", () => {
         "dragao-brasa",
         "filhote-de-brasa",
         "filhote-de-brasa",
-        "filhote-de-brasa",
       ]);
+      const back = released.state.players[1].monsterZone[0];
+      expect(back?.card.id).toBe("filhote-de-brasa");
+      expect(back?.position).toBe("defense");
       expect(released.state.players[0].hp).toBe(8000);
     }
   });
@@ -176,7 +178,7 @@ describe("lote v0.3", () => {
       expect(effectiveAttack(after.state.players[0], 1)).toBe(1100);
     }
 
-    const summon = applyAction(field(6, [], [monster("batedora-da-folhagem", 1000, 600, ["ELF", "ARCHER"], 2)], true), 0, {
+    const summon = applyAction(field(6, [], [monster("arqueiro-runico", 1000, 600, ["ELF", "DWARF", "ARCHER"], 2)], true), 0, {
       type: "summonMonster",
       handIndex: 0,
       zoneIndex: 0,
@@ -188,7 +190,7 @@ describe("lote v0.3", () => {
       return;
     }
     expect(summon.state.players[1].towerZone?.card.def).toBe(2000);
-    expect(effectiveTowerDefense(summon.state.players[1])).toBe(1700);
+    expect(effectiveTowerDefense(summon.state.players[1])).toBe(1500);
     const ended = applyAction({ ...summon.state, phase: "main2" }, 0, { type: "advancePhase" });
     expect(ended.ok).toBe(true);
     if (ended.ok) {
