@@ -523,7 +523,7 @@ function applyAttack(
       resolveTowerAttack(attacker, defender, attackerZoneIndex);
       break;
     case "player":
-      defender.hp -= effectiveAttack(attacker, attackerZoneIndex);
+      defender.hp -= effectiveAttack(attacker, attackerZoneIndex, defender);
       break;
     default: {
       const unexpected: never = target;
@@ -553,8 +553,8 @@ function resolveMonsterBattle(
   if (attackerSlot === null || attackerSlot === undefined || defenderSlot === null || defenderSlot === undefined) {
     return;
   }
-  const atk = effectiveAttack(attacker, attackerZoneIndex);
-  const defense = defenderSlot.position === "defense" ? effectiveDefense(defender, defenderZoneIndex) : effectiveAttack(defender, defenderZoneIndex);
+  const atk = effectiveAttack(attacker, attackerZoneIndex, defender);
+  const defense = defenderSlot.position === "defense" ? effectiveDefense(defender, defenderZoneIndex, attacker) : effectiveAttack(defender, defenderZoneIndex, attacker);
   if (atk === defense) {
     if (defenderSlot.position === "attack") {
       removeMonster(attacker, defender, attackerZoneIndex, "battle");
@@ -583,7 +583,7 @@ function resolveTowerAttack(attacker: DraftPlayer, defender: DraftPlayer, attack
   if (attackerSlot === null || attackerSlot === undefined || defender.towerZone === null) {
     return;
   }
-  const atk = effectiveAttack(attacker, attackerZoneIndex);
+  const atk = effectiveAttack(attacker, attackerZoneIndex, defender);
   const defense = effectiveTowerDefense(defender) ?? 0;
   if (atk > defense) {
     defender.limbo = [...defender.limbo, copyCard(defender.towerZone.card)];

@@ -24,12 +24,12 @@ function loadRegistry(): CardRegistry {
   return loaded.registry;
 }
 
-describe("catálogo com as 217 cartas aprovadas", () => {
-  it("tem 217 cartas, ids únicos e o JSON gerado bate com as fontes em TypeScript", () => {
+describe("catálogo com as 224 cartas aprovadas", () => {
+  it("tem 224 cartas, ids únicos e o JSON gerado bate com as fontes em TypeScript", () => {
     const registry = loadRegistry();
-    expect(CATALOG_CARDS).toHaveLength(217);
-    expect(registry.all()).toHaveLength(217);
-    expect(new Set(CATALOG_CARDS.map((card) => card.id)).size).toBe(217);
+    expect(CATALOG_CARDS).toHaveLength(224);
+    expect(registry.all()).toHaveLength(224);
+    expect(new Set(CATALOG_CARDS.map((card) => card.id)).size).toBe(224);
     expect(catalogFile.cards.map((card) => card.id)).toEqual(CATALOG_CARDS.map((card) => card.id));
   });
 
@@ -87,5 +87,26 @@ describe("catálogo com as 217 cartas aprovadas", () => {
       .map((file) => file.slice(0, -".webp".length))
       .sort();
     expect([...ART_IDS].sort()).toEqual(onDisk);
+  });
+
+  it("tem os 12 biomas, com a Caldeira Rubra dos Demônios e as Ilhas Flutuantes sem perda de DEF", () => {
+    const registry = loadRegistry();
+    expect(registry.byKind("biome")).toHaveLength(12);
+    expect(CATALOG_CARDS.filter((card) => card.kind === "biome")).toHaveLength(12);
+    const caldeira = CATALOG_CARDS.find((card) => card.id === "caldeira-rubra");
+    expect(caldeira?.effects[0]).toEqual({
+      text: "Todos os Demônios ganham +200 ATK. Todos os Elfos perdem 200 ATK.",
+      implemented: true,
+    });
+    expect(caldeira?.flavor).toContain("enxofre");
+    const ilhas = CATALOG_CARDS.find((card) => card.id === "ilhas-flutuantes");
+    expect(ilhas?.effects[0]?.text).toContain("+300 ATK");
+    expect(ilhas?.effects[0]?.text).toContain("terrestres");
+    expect(ilhas?.effects[0]?.text).not.toContain("DEF");
+    expect(ilhas?.effects[0]?.implemented).toBe(true);
+    expect(registry.get("grande-templo-oficina")?.name).toBe("Grande Templo-Oficina");
+    for (const card of CATALOG_CARDS.filter((entry) => entry.kind === "biome")) {
+      expect(card.effects.every((effect) => effect.implemented)).toBe(true);
+    }
   });
 });

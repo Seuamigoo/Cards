@@ -262,7 +262,7 @@ export class GameMatch {
   ): void {
     const playerIndex = before.activePlayerIndex;
     const defender = opponentOf(playerIndex);
-    const atk = effectiveAttack(before.players[playerIndex], attackerZoneIndex);
+    const atk = effectiveAttack(before.players[playerIndex], attackerZoneIndex, before.players[defender]);
     if (target.kind === "tower" && targetCard !== null && atk > 0) {
       this.events.emit("damage:dealt", {
         playerIndex: defender,
@@ -283,8 +283,8 @@ export class GameMatch {
       return;
     }
     const defense = defenderSlot.position === "defense"
-      ? effectiveDefense(before.players[defender], target.zoneIndex)
-      : effectiveAttack(before.players[defender], target.zoneIndex);
+      ? effectiveDefense(before.players[defender], target.zoneIndex, before.players[playerIndex])
+      : effectiveAttack(before.players[defender], target.zoneIndex, before.players[playerIndex]);
     if (atk === defense) {
       return;
     }

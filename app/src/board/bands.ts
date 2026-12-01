@@ -1,6 +1,7 @@
 import { effectiveAttack, effectiveTowerDefense } from "../../../src/domain/index";
 import { effectiveDefense } from "../../../src/domain/effects";
 import type { Card, PlayerState } from "../../../src/domain/index";
+import type { FieldView } from "../../../src/domain/effects";
 
 export type NameBand =
   | { readonly kind: "monster"; readonly level: number; readonly atk: number; readonly def: number }
@@ -33,7 +34,7 @@ export function bandFromCard(card: Card): NameBand {
   }
 }
 
-export function fieldMonsterBand(player: PlayerState, zoneIndex: number): NameBand | null {
+export function fieldMonsterBand(player: PlayerState, zoneIndex: number, opponent?: FieldView): NameBand | null {
   const slot = player.monsterZone[zoneIndex];
   if (slot === null || slot === undefined) {
     return null;
@@ -41,8 +42,8 @@ export function fieldMonsterBand(player: PlayerState, zoneIndex: number): NameBa
   return {
     kind: "monster",
     level: slot.card.level,
-    atk: effectiveAttack(player, zoneIndex),
-    def: effectiveDefense(player, zoneIndex),
+    atk: effectiveAttack(player, zoneIndex, opponent),
+    def: effectiveDefense(player, zoneIndex, opponent),
   };
 }
 

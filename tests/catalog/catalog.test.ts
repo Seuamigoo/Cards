@@ -34,12 +34,12 @@ describe("CardRegistry", () => {
     }
     expect(loaded.registry.version()).toBe(1);
     expect(loaded.registry.publishedAt()).toBe("2026-11-30T00:00:00.000Z");
-    expect(loaded.registry.all()).toHaveLength(217);
+    expect(loaded.registry.all()).toHaveLength(224);
     expect(loaded.registry.byKind("monster")).toHaveLength(151);
     expect(loaded.registry.byKind("spell")).toHaveLength(29);
     expect(loaded.registry.byKind("trap")).toHaveLength(20);
     expect(loaded.registry.byKind("tower")).toHaveLength(12);
-    expect(loaded.registry.byKind("biome")).toHaveLength(5);
+    expect(loaded.registry.byKind("biome")).toHaveLength(12);
     expect(loaded.registry.get("cidadela-do-rei")).toMatchObject({ kind: "tower", def: 2200 });
     expect(loaded.registry.get("ausente")).toBeUndefined();
     for (const card of loaded.registry.all()) {

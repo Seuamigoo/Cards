@@ -44,7 +44,7 @@
       "effects": [
         {
           "text": "Todos os Humanos ganham +200 DEF.",
-          "implemented": false
+          "implemented": true
         }
       ],
       "image": {
@@ -60,7 +60,7 @@
       "effects": [
         {
           "text": "Todos os Mortos-Vivos ganham +200 ATK. Todos os Anjos perdem 200 ATK.",
-          "implemented": false
+          "implemented": true
         }
       ],
       "image": {
@@ -1888,10 +1888,11 @@
       "kind": "biome",
       "effects": [
         {
-          "text": "Todos os Dragões ganham +200 ATK. Todos os Elfos perdem 200 ATK.",
-          "implemented": false
+          "text": "Todos os Demônios ganham +200 ATK. Todos os Elfos perdem 200 ATK.",
+          "implemented": true
         }
       ],
+      "flavor": "Um lago de enxofre fervente onde os pactos infernais são selados.",
       "image": {
         "src": "assets/cards/caldeira-rubra.svg",
         "alt": "Caldeira Rubra"
@@ -1905,7 +1906,7 @@
       "effects": [
         {
           "text": "Todos os Anões ganham +200 DEF. Todas as Bestas perdem 200 ATK.",
-          "implemented": false
+          "implemented": true
         }
       ],
       "image": {
@@ -1921,7 +1922,7 @@
       "effects": [
         {
           "text": "Todos os Elfos ganham +200 ATK. Todos os Abissais perdem 200 ATK.",
-          "implemented": false
+          "implemented": true
         }
       ],
       "image": {
@@ -4635,6 +4636,125 @@
       "image": {
         "src": "assets/cards/desarme-do-golpe.svg",
         "alt": "Desarme do Golpe"
+      }
+    },
+    {
+      "id": "ilhas-flutuantes",
+      "name": "Ilhas Flutuantes",
+      "rarity": "rara",
+      "kind": "biome",
+      "effects": [
+        {
+          "text": "Todos os Dragões ganham +300 ATK. Todos os monstros terrestres (que não são Dragão, Anjo ou Elemental) perdem 100 ATK.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Ilhas de rocha suspensas no céu, cobertas de cristais que os dragões devoram para inflamar o sopro.",
+      "image": {
+        "src": "assets/cards/ilhas-flutuantes.svg",
+        "alt": "Ilhas Flutuantes"
+      }
+    },
+    {
+      "id": "campos-da-aurora",
+      "name": "Campos da Aurora",
+      "rarity": "incomum",
+      "kind": "biome",
+      "effects": [
+        {
+          "text": "Todos os Anjos ganham +200 ATK. Todos os Demônios perdem 200 ATK.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Planícies banhadas por uma luz que nunca se põe.",
+      "image": {
+        "src": "assets/cards/campos-da-aurora.svg",
+        "alt": "Campos da Aurora"
+      }
+    },
+    {
+      "id": "grande-templo-oficina",
+      "name": "Grande Templo-Oficina",
+      "rarity": "incomum",
+      "kind": "biome",
+      "effects": [
+        {
+          "text": "Todos os Autômatos ganham +200 ATK. Todos os Elementais perdem 200 ATK.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Sob abóbadas de bronze, os Autômatos rezam com martelos, e cada engrenagem que gira é uma prece.",
+      "image": {
+        "src": "assets/cards/grande-templo-oficina.svg",
+        "alt": "Grande Templo-Oficina"
+      }
+    },
+    {
+      "id": "selva-uivante",
+      "name": "Selva Uivante",
+      "rarity": "incomum",
+      "kind": "biome",
+      "effects": [
+        {
+          "text": "Todas as Bestas ganham +200 ATK. Todos os Autômatos perdem 200 ATK.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Cipós e lama travam qualquer engrenagem que se atreva a entrar.",
+      "image": {
+        "src": "assets/cards/selva-uivante.svg",
+        "alt": "Selva Uivante"
+      }
+    },
+    {
+      "id": "vale-das-tempestades",
+      "name": "Vale das Tempestades",
+      "rarity": "incomum",
+      "kind": "biome",
+      "effects": [
+        {
+          "text": "Todos os Elementais ganham +200 ATK. Todos os Enxames perdem 200 ATK.",
+          "implemented": true
+        }
+      ],
+      "flavor": "O vento ali nunca para, e espalha qualquer revoada.",
+      "image": {
+        "src": "assets/cards/vale-das-tempestades.svg",
+        "alt": "Vale das Tempestades"
+      }
+    },
+    {
+      "id": "fossa-abissal",
+      "name": "Fossa Abissal",
+      "rarity": "incomum",
+      "kind": "biome",
+      "effects": [
+        {
+          "text": "Todos os Abissais ganham +200 ATK. Todos os Humanos perdem 200 ATK.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Águas negras e geladas onde nenhum navio volta inteiro.",
+      "image": {
+        "src": "assets/cards/fossa-abissal.svg",
+        "alt": "Fossa Abissal"
+      }
+    },
+    {
+      "id": "vespeiro-ancestral",
+      "name": "Vespeiro Ancestral",
+      "rarity": "incomum",
+      "kind": "biome",
+      "effects": [
+        {
+          "text": "Todos os Enxames ganham +200 ATK. Todos os Anões perdem 200 ATK.",
+          "implemented": true
+        }
+      ],
+      "flavor": "Galerias de cera tão fundas que os túneis dos anões desabam nelas.",
+      "image": {
+        "src": "assets/cards/vespeiro-ancestral.svg",
+        "alt": "Vespeiro Ancestral"
       }
     }
   ],

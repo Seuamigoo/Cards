@@ -43,11 +43,17 @@ export interface SelfPerOther {
   readonly max?: number;
 }
 
+/** "terrestrial" = monstro que não é Dragão, Anjo nem Elemental. */
+export type BiomeMod =
+  | { readonly kind: "tag"; readonly tag: string; readonly atk?: number; readonly def?: number }
+  | { readonly kind: "terrestrial"; readonly atk?: number; readonly def?: number };
+
 export interface CardScript {
   readonly special?: "brasa";
   readonly onSummon?: OnSummon;
   readonly onActivate?: OnActivate;
   readonly aura?: GrantAura | SelfPerOther;
+  readonly biomeAura?: readonly BiomeMod[];
   readonly towerDef?: number;
   readonly activateHeal?: number;
   readonly onBattleDestroy?: number;
@@ -62,6 +68,12 @@ const grant = (tag: string, stats: { readonly atk?: number; readonly def?: numbe
   kind: "grant",
   tag,
   othersOnly,
+  ...stats,
+});
+
+const mod = (tag: string, stats: { readonly atk?: number; readonly def?: number }): BiomeMod => ({
+  kind: "tag",
+  tag,
   ...stats,
 });
 
@@ -144,6 +156,20 @@ export const CARD_SCRIPTS: Readonly<Record<string, CardScript>> = {
   "atadura-de-pano": { onActivate: { kind: "heal", amount: 400 } },
   "tocha-de-alarme": { onActivate: { kind: "draw", count: 1 } },
   "clamor-de-guerra": { onActivate: { kind: "buffOwn", atk: 300 } },
+
+  // Biomas (afetam os dois lados; 1 por jogador, efeitos somam)
+  "planicie-dourada": { biomeAura: [mod("HUMAN", { def: 200 })] },
+  "pantano-das-lapides": { biomeAura: [mod("UNDEAD", { atk: 200 }), mod("ANGEL", { atk: -200 })] },
+  "caldeira-rubra": { biomeAura: [mod("DEMON", { atk: 200 }), mod("ELF", { atk: -200 })] },
+  "pico-gelido": { biomeAura: [mod("DWARF", { def: 200 }), mod("BEAST", { atk: -200 })] },
+  "jardim-de-petalas": { biomeAura: [mod("ELF", { atk: 200 }), mod("ABYSSAL", { atk: -200 })] },
+  "ilhas-flutuantes": { biomeAura: [mod("DRAGON", { atk: 300 }), { kind: "terrestrial", atk: -100 }] },
+  "campos-da-aurora": { biomeAura: [mod("ANGEL", { atk: 200 }), mod("DEMON", { atk: -200 })] },
+  "grande-templo-oficina": { biomeAura: [mod("AUTOMATON", { atk: 200 }), mod("ELEMENTAL", { atk: -200 })] },
+  "selva-uivante": { biomeAura: [mod("BEAST", { atk: 200 }), mod("AUTOMATON", { atk: -200 })] },
+  "vale-das-tempestades": { biomeAura: [mod("ELEMENTAL", { atk: 200 }), mod("SWARM", { atk: -200 })] },
+  "fossa-abissal": { biomeAura: [mod("ABYSSAL", { atk: 200 }), mod("HUMAN", { atk: -200 })] },
+  "vespeiro-ancestral": { biomeAura: [mod("SWARM", { atk: 200 }), mod("DWARF", { atk: -200 })] },
 };
 
 export function scriptOf(cardId: string): CardScript | undefined {

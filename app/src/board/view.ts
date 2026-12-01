@@ -280,6 +280,7 @@ function renderPositionChoice(offers: DuelOffers, onInput: (input: DuelInput) =>
 }
 
 function renderField(options: {
+  readonly state: BoardState;
   readonly player: PlayerState;
   readonly playerIndex: PlayerIndex;
   readonly offers: DuelOffers;
@@ -297,8 +298,9 @@ function renderField(options: {
   monsterRow.setAttribute("aria-label", "Slots de monstro");
   const monsterCues = options.opponent ? options.offers.opponentMonsterSlots : options.offers.monsterSlots;
   const orderedMonsters = options.opponent ? [...monsterCues].reverse() : monsterCues;
+  const foe = options.state.players[opponentOf(options.playerIndex)];
   orderedMonsters.forEach((cue) => {
-    monsterRow.append(renderMonsterSlot(options.player, options.playerIndex, cue, options.texts, options.fx, options.onInput, options.opponent));
+    monsterRow.append(renderMonsterSlot(options.player, options.playerIndex, cue, options.texts, options.fx, options.onInput, options.opponent, foe));
   });
   const towerCue = options.opponent ? options.offers.opponentTower : options.offers.tower;
   const biomeCue = options.opponent ? options.offers.opponentBiome : options.offers.biome;
@@ -402,6 +404,7 @@ function renderMonsterSlot(
   fx: readonly BoardFx[],
   onInput: (input: DuelInput) => void,
   opponent: boolean,
+  foe: PlayerState,
 ): HTMLElement {
   const slot = document.createElement("div");
   slot.className = "monster-slot";
@@ -421,7 +424,7 @@ function renderMonsterSlot(
     slot.classList.add("is-empty");
     slot.append(emptyFace(cue.zoneIndex + 1));
   } else {
-    slot.append(renderMonsterStack(player, playerIndex, cue.zoneIndex, texts));
+    slot.append(renderMonsterStack(player, playerIndex, cue.zoneIndex, texts, foe));
     if (monster.position === "defense") {
       const badge = document.createElement("span");
       badge.className = "defense-badge";
@@ -489,6 +492,7 @@ function renderMonsterStack(
   playerIndex: PlayerIndex,
   zoneIndex: number,
   texts: ReadonlyMap<string, string>,
+  foe: PlayerState,
 ): HTMLElement {
   const stack = document.createElement("div");
   const monster = player.monsterZone[zoneIndex];
@@ -509,7 +513,7 @@ function renderMonsterStack(
     back.setAttribute("aria-hidden", "true");
     stack.append(back);
   });
-  const band = fieldMonsterBand(player, zoneIndex) ?? bandFromCard(monster.card);
+  const band = fieldMonsterBand(player, zoneIndex, foe) ?? bandFromCard(monster.card);
   stack.append(renderCardFace(
     monster.card,
     band,

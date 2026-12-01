@@ -11,7 +11,7 @@ describe("set Despertar", () => {
       return;
     }
     expect(DESPERTAR_CARDS).toHaveLength(78);
-    expect(loaded.registry.all()).toHaveLength(217);
+    expect(loaded.registry.all()).toHaveLength(224);
     expect(DESPERTAR_PENDING).toHaveLength(0);
     expect(loaded.registry.get("draconato-kaelthar")).toMatchObject({ level: 7 });
     expect(loaded.registry.get("ceifador-carmesim")).toMatchObject({ level: 6 });

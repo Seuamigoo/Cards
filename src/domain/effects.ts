@@ -1,11 +1,12 @@
 import { DRAGAO_BRASA_ID, FILHOTE_BRASA_ID, scriptOf } from "./cardScripts";
-import type { GrantAura, OnActivate } from "./cardScripts";
+import type { BiomeMod, GrantAura, OnActivate } from "./cardScripts";
 import { copyCard } from "./state";
-import type { Card, MonsterCard, MonsterInstance, PlayerState, TowerInstance } from "./state";
+import type { BiomeCard, Card, MonsterCard, MonsterInstance, PlayerState, TowerInstance } from "./state";
 
 export interface FieldView {
   readonly monsterZone: readonly (MonsterInstance | null)[];
   readonly towerZone: TowerInstance | null;
+  readonly biomeZone?: BiomeCard | null;
 }
 
 export interface FieldDraft extends FieldView {
@@ -18,20 +19,20 @@ export interface FieldDraft extends FieldView {
   graveyard: Card[];
 }
 
-export function effectiveAttack(player: FieldView, zoneIndex: number): number {
+export function effectiveAttack(player: FieldView, zoneIndex: number, opponent?: FieldView): number {
   const slot = player.monsterZone[zoneIndex];
   if (slot === null || slot === undefined) {
     return 0;
   }
-  return slot.card.atk + (slot.tempAtk ?? 0) + materialAttack(slot) + auraAttack(player, zoneIndex);
+  return slot.card.atk + (slot.tempAtk ?? 0) + materialAttack(slot) + auraAttack(player, zoneIndex) + biomeStat(player, opponent, zoneIndex, "atk");
 }
 
-export function effectiveDefense(player: FieldView, zoneIndex: number): number {
+export function effectiveDefense(player: FieldView, zoneIndex: number, opponent?: FieldView): number {
   const slot = player.monsterZone[zoneIndex];
   if (slot === null || slot === undefined) {
     return 0;
   }
-  return slot.card.def + auraDefense(player, zoneIndex);
+  return slot.card.def + auraDefense(player, zoneIndex) + biomeStat(player, opponent, zoneIndex, "def");
 }
 
 export function effectiveTowerDefense(player: FieldView): number | null {
@@ -302,6 +303,48 @@ function aurasFor(player: FieldView, zoneIndex: number): GrantAura[] {
     found.push(towerAura);
   }
   return found;
+}
+
+
+const AERIAL_TAGS = ["DRAGON", "ANGEL", "ELEMENTAL"] as const;
+
+/** Terrestre: não é Dragão, Anjo nem Elemental. Um Mestiço com qualquer uma dessas tags também não é terrestre. */
+export function isTerrestrial(tags: readonly string[]): boolean {
+  return !tags.some((tag) => (AERIAL_TAGS as readonly string[]).includes(tag));
+}
+
+function biomeStat(player: FieldView, opponent: FieldView | undefined, zoneIndex: number, stat: "atk" | "def"): number {
+  const self = player.monsterZone[zoneIndex];
+  if (self === null || self === undefined) {
+    return 0;
+  }
+  let total = 0;
+  for (const biome of activeBiomes(player, opponent)) {
+    for (const mod of scriptOf(biome.id)?.biomeAura ?? []) {
+      if (matchesBiome(self.card, mod)) {
+        total += stat === "atk" ? mod.atk ?? 0 : mod.def ?? 0;
+      }
+    }
+  }
+  return total;
+}
+
+function activeBiomes(player: FieldView, opponent: FieldView | undefined): BiomeCard[] {
+  const zones: BiomeCard[] = [];
+  if (player.biomeZone !== null && player.biomeZone !== undefined) {
+    zones.push(player.biomeZone);
+  }
+  if (opponent?.biomeZone !== null && opponent?.biomeZone !== undefined) {
+    zones.push(opponent.biomeZone);
+  }
+  return zones;
+}
+
+function matchesBiome(card: MonsterCard, mod: BiomeMod): boolean {
+  if (mod.kind === "terrestrial") {
+    return isTerrestrial(card.tags);
+  }
+  return card.tags.includes(mod.tag);
 }
 
 function matchesGrant(card: MonsterCard, aura: GrantAura, isSelf: boolean): boolean {
