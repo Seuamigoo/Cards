@@ -17,8 +17,8 @@ import { watchDuel } from "./board/fx";
 import type { BoardFx } from "./board/fx";
 import { brasaShowcase } from "./board/showcase";
 import { renderDuel } from "./board/view";
-import { INITIAL_SCREEN, aiDuelRequest, homeEntries, pvpHint, showDragonTable } from "./home";
-import type { MenuAccess } from "./home";
+import { ADMIN_SECTION_LABEL, DEFAULT_TEST_DUEL, INITIAL_SCREEN, TEST_DUEL_DECKS, accessTokenExpired, aiDuelRequest, menuFor, pvpHint, showDragonTable, testDuelRequest } from "./home";
+import type { MenuAccess, MenuEntry, MenuEntryId, TestDuelRequest, TestDuelSetup } from "./home";
 import { EMPTY_CARD_FILTER } from "./shell/cardFilters";
 import type { CardFilter } from "./shell/cardFilters";
 import { addCopy, deckSizeStatus, removeCopy } from "./shell/deckRules";
@@ -30,7 +30,10 @@ import type { UpdateView } from "./updateScreen";
 import "./shell/shell.css";
 import "./style.css";
 
-type Screen = "update" | "gate" | "starter" | "menu" | "battle" | "deck" | "collection" | "shop" | "profile" | "login" | "register" | "admin" | "online" | "bot";
+type Screen = "update" | "gate" | "starter" | "menu" | "battle" | "deck" | "collection" | "shop" | "profile" | "login" | "register" | "admin" | "test-duel" | "online" | "bot";
+
+/** Telas da área Admin. Somem assim que a sessão deixa de ser ADMIN. */
+const ADMIN_SCREENS: readonly Screen[] = ["admin", "test-duel"];
 type ShopTab = "caixas" | "decks" | "vendedor" | "mercado";
 
 let loaded: CardRegistryResult = CardRegistry.fromJSON(JSON.stringify(catalogFile));
@@ -61,10 +64,17 @@ let selectedCardId: string | null = null;
 let shopTab: ShopTab = "caixas";
 let openBoxId: string | null = null;
 let reveal: readonly string[] = [];
+let testSetup: TestDuelSetup = DEFAULT_TEST_DUEL;
+/** Pedido da partida de teste em curso. `null` no duelo normal. */
+let testDuel: TestDuelRequest | null = null;
 void refreshCatalog().catch(() => undefined).finally(draw);
 
 function draw(): void {
   app.replaceChildren();
+  enforceAdminAccess();
+  if (isAdmin()) {
+    app.append(adminBadge());
+  }
   switch (screen) {
     case "update":
       app.append(renderUpdateScreen(updateView, {
@@ -176,12 +186,10 @@ function draw(): void {
       app.append(renderAuth("register"));
       return;
     case "admin":
-      if (session?.role !== "ADMIN") {
-        screen = "menu";
-        app.append(renderMenu());
-        return;
-      }
       app.append(renderAdmin());
+      return;
+    case "test-duel":
+      app.append(renderTestDuel());
       return;
     case "online":
       app.append(renderOnline());
@@ -263,34 +271,39 @@ function renderMenu(): HTMLElement {
   const nav = document.createElement("nav");
   nav.className = "menu-nav";
   nav.setAttribute("aria-label", "Menu principal");
-  for (const entry of homeEntries(menuAccess())) {
-    if (entry.ready) {
-      nav.append(actionButton(entry.label, () => openHome(entry.id)));
-      continue;
-    }
-    const block = document.createElement("div");
-    const button = disabledButton(entry.label);
-    const hintId = `soon-${entry.id}`;
-    button.setAttribute("aria-describedby", hintId);
-    const hint = document.createElement("p");
-    hint.id = hintId;
-    hint.className = "soon";
-    hint.textContent = entry.hint ?? "em breve";
-    block.append(button, hint);
-    nav.append(block);
+  const entries = menuFor(currentAccess());
+  for (const entry of entries.filter((item) => item.section === "player")) {
+    nav.append(menuButton(entry));
   }
   nav.append(actionButton("Sair", () => {
     guest = false;
     session = null;
     botMatch = null;
+    testDuel = null;
     screen = "gate";
     draw();
   }));
-  if (session?.role === "ADMIN") {
-    nav.append(actionButton("Admin", () => {
-      screen = "admin";
-      draw();
-    }));
+  const adminEntries = entries.filter((item) => item.section === "admin");
+  if (adminEntries.length > 0) {
+    const area = document.createElement("section");
+    area.className = "admin-area";
+    area.setAttribute("aria-labelledby", "admin-area-title");
+    const heading = document.createElement("h2");
+    heading.id = "admin-area-title";
+    heading.textContent = ADMIN_SECTION_LABEL;
+    const adminNav = document.createElement("nav");
+    adminNav.className = "menu-nav";
+    adminNav.setAttribute("aria-label", ADMIN_SECTION_LABEL);
+    for (const entry of adminEntries) {
+      adminNav.append(menuButton(entry));
+    }
+    area.append(heading, adminNav);
+    main.append(title);
+    if (menuAccess() === "account") {
+      main.append(walletBar());
+    }
+    main.append(intro, nav, area);
+    return main;
   }
   if (menuAccess() === "account") {
     main.append(title, walletBar(), intro, nav);
@@ -300,8 +313,34 @@ function renderMenu(): HTMLElement {
   return main;
 }
 
-function openHome(id: "battle" | "deck" | "collection" | "shop" | "profile"): void {
+function menuButton(entry: MenuEntry): HTMLElement {
+  if (entry.ready) {
+    return actionButton(entry.label, () => openHome(entry.id));
+  }
+  const block = document.createElement("div");
+  const button = disabledButton(entry.label);
+  const hintId = `soon-${entry.id}`;
+  button.setAttribute("aria-describedby", hintId);
+  const hint = document.createElement("p");
+  hint.id = hintId;
+  hint.className = "soon";
+  hint.textContent = entry.hint ?? "em breve";
+  block.append(button, hint);
+  return block;
+}
+
+function openHome(id: MenuEntryId): void {
   switch (id) {
+    case "test-duel":
+      battleNote = null;
+      screen = "test-duel";
+      draw();
+      return;
+    case "card-creator":
+      adminNeedsLoad = true;
+      screen = "admin";
+      draw();
+      return;
     case "battle":
       battleNote = null;
       screen = "battle";
@@ -737,7 +776,8 @@ function renderBot(): HTMLElement {
     fx: boardFx,
     onBack: () => {
       botMatch = null;
-      screen = "battle";
+      screen = testDuel !== null ? "test-duel" : "battle";
+      testDuel = null;
       draw();
     },
     onInput: onDuelInput,
@@ -746,6 +786,7 @@ function renderBot(): HTMLElement {
 }
 
 function startAiDuel(request: { readonly mode: GameMode; readonly level: BotLevel }): void {
+  testDuel = null;
   const ids = activeDeckIds();
   const size = deckSizeStatus(request.mode, ids.length);
   if (!size.valid) {
@@ -766,6 +807,37 @@ function activeDeckIds(): readonly string[] {
     return player.decks.find((deck) => deck.mode === battleMode && deck.id.startsWith(guestStarter))?.cardIds ?? [];
   }
   return player.decks.find((deck) => deck.mode === battleMode)?.cardIds ?? [];
+}
+
+function currentAccess(): { readonly guest: boolean; readonly role: "USER" | "ADMIN" | null; readonly offline: boolean } {
+  return { guest, role: session?.role ?? null, offline: offlinePlay };
+}
+
+function isAdmin(): boolean {
+  return currentAccess().role === "ADMIN" && !guest && !offlinePlay;
+}
+
+/** Sessão vencida ou papel diferente de ADMIN: a área Admin some e o app volta pro menu de jogador. */
+function enforceAdminAccess(): void {
+  if (session?.role === "ADMIN" && accessTokenExpired(session.accessToken, Date.now())) {
+    session = { ...session, role: "USER" };
+  }
+  if (isAdmin()) {
+    return;
+  }
+  if (ADMIN_SCREENS.includes(screen) || (screen === "bot" && testDuel !== null)) {
+    botMatch = screen === "bot" ? null : botMatch;
+    testDuel = null;
+    screen = "menu";
+  }
+}
+
+function adminBadge(): HTMLElement {
+  const badge = document.createElement("p");
+  badge.className = "admin-badge";
+  badge.textContent = "Admin";
+  badge.setAttribute("aria-label", "Sessão de admin");
+  return badge;
 }
 
 function menuAccess(): MenuAccess {
@@ -880,14 +952,14 @@ function catalogRegistry(): CardRegistry {
   return loaded.registry;
 }
 
-function startBot(mode: GameMode, level: BotLevel, cardIds?: readonly string[]): boolean {
+function startBot(mode: GameMode, level: BotLevel, cardIds?: readonly string[], botDeckId = "marcha-da-necropole"): boolean {
   if (!loaded.ok) {
     duelError = "O catálogo ainda não carregou.";
     return false;
   }
   const humanIds = cardIds ?? [...starterCardIds("vanguarda-do-reino", mode)];
   const human = buildDeck(loaded.registry, [...humanIds]);
-  const bot = buildDeck(loaded.registry, [...starterCardIds("marcha-da-necropole", mode)]);
+  const bot = buildDeck(loaded.registry, [...starterCardIds(botDeckId, mode)]);
   if (!human.ok || !bot.ok) {
     duelError = "Não foi possível montar os decks iniciais.";
     return false;
@@ -905,6 +977,121 @@ function startBot(mode: GameMode, level: BotLevel, cardIds?: readonly string[]):
   runBot();
   draw();
   return true;
+}
+
+/**
+ * Duelo de teste do admin: o mesmo caminho do startAiDuel (startBot, GameMatch e IA),
+ * mas com os decks iniciais do catálogo, sem validateDeck da coleção e sem economia.
+ * Não grava histórico, extrato nem recompensa.
+ */
+function startTestDuel(request: TestDuelRequest): void {
+  if (!isAdmin()) {
+    screen = "menu";
+    draw();
+    return;
+  }
+  testDuel = request;
+  if (!startBot(request.mode, request.level, starterCardIds(request.playerDeck, request.mode), request.aiDeck)) {
+    testDuel = null;
+    battleNote = duelError ?? "O catálogo ainda não carregou.";
+    screen = "test-duel";
+    draw();
+  }
+}
+
+function renderTestDuel(): HTMLElement {
+  const main = document.createElement("main");
+  main.className = "test-duel";
+  const eyebrow = document.createElement("p");
+  eyebrow.className = "eyebrow";
+  eyebrow.textContent = `Área ${ADMIN_SECTION_LABEL}`;
+  const title = document.createElement("h1");
+  title.textContent = "Duelo de teste";
+  const intro = document.createElement("p");
+  intro.textContent = "Campo liberado com os decks iniciais. Mesmas regras do duelo normal, sem recompensa, extrato nem histórico.";
+  const mode = document.createElement("fieldset");
+  mode.className = "choice-set";
+  const modeLegend = document.createElement("legend");
+  modeLegend.textContent = "Modo";
+  mode.append(
+    modeLegend,
+    choice("test-mode", "classic", "Clássico", testSetup.mode === "classic", () => {
+      testSetup = { ...testSetup, mode: "classic" };
+    }),
+    choice("test-mode", "blitz", "Blitz (3 slots)", testSetup.mode === "blitz", () => {
+      testSetup = { ...testSetup, mode: "blitz" };
+    }),
+  );
+  const level = document.createElement("fieldset");
+  level.className = "choice-set";
+  const levelLegend = document.createElement("legend");
+  levelLegend.textContent = "Dificuldade da IA";
+  level.append(
+    levelLegend,
+    choice("test-level", "easy", "Fácil", testSetup.level === "easy", () => {
+      testSetup = { ...testSetup, level: "easy" };
+    }),
+    choice("test-level", "normal", "Normal", testSetup.level === "normal", () => {
+      testSetup = { ...testSetup, level: "normal" };
+    }),
+  );
+  const decks = document.createElement("div");
+  decks.className = "test-decks";
+  decks.append(
+    deckSelect("test-player-deck", "Seu deck", testSetup.playerDeck, (deck) => {
+      testSetup = { ...testSetup, playerDeck: deck };
+    }),
+    deckSelect("test-ai-deck", "Deck da IA", testSetup.aiDeck, (deck) => {
+      testSetup = { ...testSetup, aiDeck: deck };
+    }),
+  );
+  const start = actionButton("Começar agora", () => {
+    startTestDuel(testDuelRequest(testSetup));
+  });
+  start.classList.add("primary");
+  main.append(eyebrow, title, intro, mode, level, decks, start);
+  if (battleNote !== null) {
+    const note = document.createElement("p");
+    note.setAttribute("role", "alert");
+    note.textContent = battleNote;
+    main.append(note);
+  }
+  main.append(
+    actionButton("Criador de cartas", () => openHome("card-creator")),
+    actionButton("Voltar ao menu", () => {
+      screen = "menu";
+      draw();
+    }),
+  );
+  return main;
+}
+
+function deckSelect(
+  id: string,
+  label: string,
+  value: TestDuelSetup["playerDeck"],
+  onPick: (deck: TestDuelSetup["playerDeck"]) => void,
+): HTMLElement {
+  const wrapper = document.createElement("label");
+  wrapper.htmlFor = id;
+  wrapper.textContent = label;
+  const select = document.createElement("select");
+  select.id = id;
+  for (const deck of TEST_DUEL_DECKS) {
+    const option = document.createElement("option");
+    option.value = deck.id;
+    option.textContent = deck.label;
+    option.selected = deck.id === value;
+    select.append(option);
+  }
+  select.addEventListener("change", () => {
+    const picked = TEST_DUEL_DECKS.find((deck) => deck.id === select.value);
+    if (picked !== undefined) {
+      onPick(picked.id);
+    }
+  });
+  wrapper.append(select);
+  return wrapper;
 }
 
 function startBrasa(): void {

@@ -142,3 +142,84 @@ strong {
 span {
   color: #d9c7a5;
 }
+
+.admin-badge {
+  position: fixed;
+  top: 8px;
+  right: 10px;
+  z-index: 50;
+  margin: 0;
+  padding: 2px 10px;
+  border: 1px solid #8d6b3a;
+  border-radius: 999px;
+  background: rgba(42, 33, 24, 0.85);
+  color: #e0b13a;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.admin-area {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px dashed #8d6b3a;
+}
+
+.admin-area h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e0b13a;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #e0b13a;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.test-duel > button {
+  display: block;
+  margin: 0 0 10px;
+  min-width: 220px;
+}
+
+.test-decks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 16px;
+}
+
+.test-decks label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.test-duel select,
+.card-editor select,
+.card-editor input,
+.card-editor textarea {
+  font: inherit;
+  color: inherit;
+  background: #2a2118;
+  border: 1px solid #8d6b3a;
+  padding: 6px 8px;
+}
+
+button.primary {
+  background: #8d6b3a;
+  color: #16130f;
+  font-weight: bold;
+}
+
+.test-duel :focus-visible,
+.card-editor :focus-visible {
+  outline: 2px solid #e0b13a;
+  outline-offset: 2px;
+}
