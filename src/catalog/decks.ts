@@ -1,6 +1,10 @@
 export interface StarterDeck {
   readonly id: string;
   readonly name: string;
+  /** Uma linha para a caixa de escolha do deck inicial. */
+  readonly description: string;
+  /** Carta-chave do deck: a arte dela vira a capa da caixa. */
+  readonly coverCardId: string;
   readonly counts: readonly { readonly cardId: string; readonly classic: number; readonly blitz: number }[];
 }
 
@@ -8,6 +12,8 @@ export const STARTER_DECKS: readonly StarterDeck[] = [
   {
     id: "vanguarda-do-reino",
     name: "Vanguarda do Reino",
+    description: "Muralhas, estandartes e dragões jovens: segure a linha e vença com o Rei Aldren.",
+    coverCardId: "rei-aldren",
     counts: [
       { cardId: "cidadela-do-rei", classic: 3, blitz: 2 },
       { cardId: "planicie-dourada", classic: 2, blitz: 1 },
@@ -34,6 +40,8 @@ export const STARTER_DECKS: readonly StarterDeck[] = [
   {
     id: "marcha-da-necropole",
     name: "Marcha da Necrópole",
+    description: "Mortos que não descansam: use o Limbo e esmague com a Rainha Ossuária.",
+    coverCardId: "rainha-ossuaria-morgala",
     counts: [
       { cardId: "necropole-silente", classic: 3, blitz: 2 },
       { cardId: "pantano-das-lapides", classic: 2, blitz: 1 },

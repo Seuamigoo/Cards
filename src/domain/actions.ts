@@ -28,6 +28,8 @@ export type Action =
       readonly position: BattlePosition;
       readonly tributeZoneIndexes: readonly number[];
       readonly effectTargetZoneIndex?: number;
+      /** Baixa o monstro virado para baixo (sempre em defesa, sem efeito de entrada). */
+      readonly faceDown?: boolean;
     }
   | {
       readonly type: "fuseBrasa";
@@ -38,6 +40,10 @@ export type Action =
     }
   | { readonly type: "activate"; readonly zoneIndex: number }
   | { readonly type: "changePosition"; readonly zoneIndex: number }
+  /** Vira para cima um monstro baixado virado para baixo; ele fica em ataque. */
+  | { readonly type: "flipMonster"; readonly zoneIndex: number }
+  /** Joga a magia da mão já ativada: baixa e resolve na hora. */
+  | { readonly type: "playSpell"; readonly handIndex: number; readonly zoneIndex: number }
   | { readonly type: "setSpellTrap"; readonly handIndex: number; readonly zoneIndex: number }
   | {
       readonly type: "activateSpellTrap";
@@ -128,6 +134,9 @@ export function getLegalActions(state: BoardState, playerIndex: PlayerIndex): re
         player.spellTrapZone.forEach((slot, zoneIndex) => {
           if (slot === null) {
             actions.push({ type: "setSpellTrap", handIndex, zoneIndex });
+            if (card.kind === "spell") {
+              actions.push({ type: "playSpell", handIndex, zoneIndex });
+            }
           }
         });
         return;
@@ -157,7 +166,10 @@ export function getLegalActions(state: BoardState, playerIndex: PlayerIndex): re
   });
 
   player.monsterZone.forEach((slot, zoneIndex) => {
-    if (slot !== null && !slot.summonedThisTurn && !slot.attackedThisTurn && !slot.changedPositionThisTurn) {
+    if (slot !== null && slot.faceDown === true && !slot.summonedThisTurn && !slot.changedPositionThisTurn) {
+      actions.push({ type: "flipMonster", zoneIndex });
+    }
+    if (slot !== null && slot.faceDown !== true && !slot.summonedThisTurn && !slot.attackedThisTurn && !slot.changedPositionThisTurn) {
       actions.push({ type: "changePosition", zoneIndex });
     }
     if (slot !== null && scriptOf(slot.card.id)?.activateHeal !== undefined && slot.activatedThisTurn !== true) {
@@ -187,6 +199,10 @@ export function applyAction(
       return applySummonMonster(state, playerIndex, action);
     case "changePosition":
       return applyChangePosition(state, playerIndex, action.zoneIndex);
+    case "flipMonster":
+      return applyFlipMonster(state, playerIndex, action.zoneIndex);
+    case "playSpell":
+      return applyPlaySpell(state, playerIndex, action.handIndex, action.zoneIndex);
     case "setSpellTrap":
       return applySetSpellTrap(state, playerIndex, action.handIndex, action.zoneIndex);
     case "activateSpellTrap":
@@ -303,6 +319,10 @@ function applySummonMonster(state: BoardState, playerIndex: PlayerIndex, action:
   if (action.position !== "attack" && action.position !== "defense") {
     return failure("Posição de invocação inválida.");
   }
+  const faceDown = action.faceDown === true;
+  if (faceDown && action.position !== "defense") {
+    return failure("Monstro virado para baixo fica em defesa.");
+  }
   if (!action.tributeZoneIndexes.includes(action.zoneIndex)) {
     const occupied = emptyZoneError(player.monsterZone, action.zoneIndex, "monstro");
     if (occupied !== null) {
@@ -338,10 +358,12 @@ function applySummonMonster(state: BoardState, playerIndex: PlayerIndex, action:
     summonedThisTurn: true,
     changedPositionThisTurn: false,
     attackedThisTurn: false,
+    ...(faceDown ? { faceDown: true } : {}),
   };
   draft.monsterZone = zoneSlots;
   draft.normalSummonedThisTurn = true;
-  const deckOut = applyOnSummon(draft, opponent, action.zoneIndex, action.effectTargetZoneIndex ?? null);
+  // Virado para baixo não dispara efeito de entrada.
+  const deckOut = faceDown ? false : applyOnSummon(draft, opponent, action.zoneIndex, action.effectTargetZoneIndex ?? null);
   const winner = deckOut || opponent.hp <= 0 ? (deckOut ? opponentIndex : playerIndex) : state.winner;
   const players = replacePlayer(replacePlayer(state.players, playerIndex, commitPlayer(draft)), opponentIndex, commitPlayer(opponent));
   return success(commitBoard(state, players, { winner }));
@@ -356,6 +378,9 @@ function applyChangePosition(state: BoardState, playerIndex: PlayerIndex, zoneIn
   if (slot === null || slot === undefined) {
     return failure("Não há monstro nessa zona.");
   }
+  if (slot.faceDown === true) {
+    return failure("Monstro virado para baixo só pode ser virado para cima.");
+  }
   if (slot.summonedThisTurn || slot.attackedThisTurn || slot.changedPositionThisTurn) {
     return failure("Esse monstro não pode mudar de posição.");
   }
@@ -368,6 +393,38 @@ function applyChangePosition(state: BoardState, playerIndex: PlayerIndex, zoneIn
   };
   draft.monsterZone = zone;
   return success(commitBoard(state, replacePlayer(state.players, playerIndex, commitPlayer(draft))));
+}
+
+function applyFlipMonster(state: BoardState, playerIndex: PlayerIndex, zoneIndex: number): ActionResult {
+  const phaseError = mainPhaseError(state.phase);
+  if (phaseError !== null) {
+    return failure(phaseError);
+  }
+  const slot = state.players[playerIndex].monsterZone[zoneIndex];
+  if (slot === null || slot === undefined || slot.faceDown !== true) {
+    return failure("Não há monstro virado para baixo nessa zona.");
+  }
+  if (slot.summonedThisTurn || slot.changedPositionThisTurn) {
+    return failure("Esse monstro ainda não pode ser virado.");
+  }
+  const draft = draftOf(state.players[playerIndex]);
+  const zone = [...draft.monsterZone];
+  const { faceDown: _faceDown, ...faceUp } = slot;
+  zone[zoneIndex] = { ...faceUp, position: "attack", changedPositionThisTurn: true };
+  draft.monsterZone = zone;
+  return success(commitBoard(state, replacePlayer(state.players, playerIndex, commitPlayer(draft))));
+}
+
+function applyPlaySpell(state: BoardState, playerIndex: PlayerIndex, handIndex: number, zoneIndex: number): ActionResult {
+  const card = cardAt(state.players[playerIndex], handIndex);
+  if (card === null || card.kind !== "spell") {
+    return failure("Só magias podem ser jogadas ativadas.");
+  }
+  const set = applySetSpellTrap(state, playerIndex, handIndex, zoneIndex);
+  if (!set.ok) {
+    return set;
+  }
+  return applyActivateSpellTrap(set.state, playerIndex, zoneIndex);
 }
 
 function applySetSpellTrap(
@@ -514,6 +571,16 @@ function applyAttack(
   const attacker = draftOf(state.players[playerIndex]);
   const defender = draftOf(state.players[opponentIndex]);
   markAttacked(attacker, attackerZoneIndex);
+  if (target.kind === "monster") {
+    // Monstro virado para baixo é revelado ao ser atacado (e luta em defesa).
+    const hit = defender.monsterZone[target.zoneIndex];
+    if (hit !== null && hit !== undefined && hit.faceDown === true) {
+      const { faceDown: _revealed, ...faceUp } = hit;
+      const zone = [...defender.monsterZone];
+      zone[target.zoneIndex] = faceUp;
+      defender.monsterZone = zone;
+    }
+  }
 
   switch (target.kind) {
     case "monster":
@@ -1039,6 +1106,7 @@ function listSummons(player: PlayerState, opponent: PlayerState, handIndex: numb
           actions.push({ type: "summonMonster", handIndex, zoneIndex, position, tributeZoneIndexes, effectTargetZoneIndex });
         }
       }
+      actions.push({ type: "summonMonster", handIndex, zoneIndex, position: "defense", tributeZoneIndexes, faceDown: true });
     });
   }
   return actions;

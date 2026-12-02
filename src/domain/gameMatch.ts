@@ -139,7 +139,28 @@ export class GameMatch {
       case "advancePhase":
         this.publishPhase(before, after);
         return;
+      case "flipMonster":
+        this.publishPosition(before, after);
+        return;
+      case "playSpell": {
+        const set = applyAction(before, before.activePlayerIndex, { type: "setSpellTrap", handIndex: action.handIndex, zoneIndex: action.zoneIndex });
+        if (!set.ok) {
+          return;
+        }
+        this.publishSpellTrap(before, set.state);
+        this.publishSpellActivation(set.state, action.zoneIndex, undefined);
+        this.publishSentCards(set.state, after);
+        this.publishStatDamage(before, after, "effect");
+        this.publishPlayerDamage(before, after, "effect");
+        this.publishGameOver(before, after, "player_hp");
+        return;
+      }
       case "summonMonster":
+        if (action.faceDown === true) {
+          this.publishSentCards(before, after);
+          this.publishMonster(after, action.zoneIndex);
+          return;
+        }
         this.publishSentCards(before, after);
         this.publishMonster(after, action.zoneIndex);
         this.publishEnteredEffects(after, before.activePlayerIndex, action.zoneIndex);
