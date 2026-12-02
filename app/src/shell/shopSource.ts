@@ -24,6 +24,8 @@ export interface ShopBox {
 export interface ReadyDeckOffer {
   readonly deckId: string;
   readonly name: string;
+  readonly description: string;
+  readonly coverCardId: string;
   readonly crystalPrice: number;
   readonly cards: readonly { readonly cardId: string; readonly count: number }[];
 }
@@ -123,6 +125,8 @@ export function exampleShowcase(allCardIds: readonly string[] = []): ShopShowcas
     readyDecks: STARTER_DECKS.map((deck) => ({
       deckId: deck.id,
       name: deck.name,
+      description: deck.description,
+      coverCardId: deck.coverCardId,
       crystalPrice: READY_DECK_CRYSTAL_PRICE,
       cards: deck.counts
         .filter((entry) => entry.classic > 0)

@@ -1,6 +1,6 @@
 import { STARTER_DECKS, starterCardIds } from "../../../src/catalog/index";
 import type { CardRarity, GameMode } from "../../../src/domain/index";
-import { copyLimit, deckSizeStatus } from "./deckRules";
+import { addCopy, copyLimit, deckSizeStatus, removeCopy } from "./deckRules";
 
 /**
  * Formato previsto do servidor:
@@ -111,7 +111,8 @@ export function createExamplePlayerData(initial: PlayerRecord = freshAccount()):
       return current;
     },
     async saveDecks(decks, rarityOf) {
-      const motivo = validateDecks(decks, rarityOf);
+      // Editar o deck passa por tamanhos fora da faixa (ex.: 39 de 40). O tamanho só é exigido ao batalhar.
+      const motivo = validateDecks(decks, rarityOf, { size: false });
       if (motivo !== null) {
         return { ok: false, motivo };
       }
@@ -128,10 +129,11 @@ export function createExamplePlayerData(initial: PlayerRecord = freshAccount()):
 export function validateDecks(
   decks: readonly DeckGravado[],
   rarityOf: (cardId: string) => CardRarity | null,
+  options: { readonly size?: boolean } = {},
 ): string | null {
   for (const deck of decks) {
     const size = deckSizeStatus(deck.mode, deck.cardIds.length);
-    if (!size.valid) {
+    if (options.size !== false && !size.valid) {
       return size.reason;
     }
     const counts = new Map<string, number>();
@@ -160,4 +162,38 @@ function decksOf(starterId: string): readonly DeckGravado[] {
     { id: `${starterId}-classic`, name, mode: "classic", cardIds: [...starterCardIds(starterId, "classic")] },
     { id: `${starterId}-blitz`, name, mode: "blitz", cardIds: [...starterCardIds(starterId, "blitz")] },
   ];
+}
+
+/** Resultado de adicionar ou tirar uma cópia: os decks novos, ou o motivo da recusa. */
+export type DeckEdit =
+  | { readonly ok: true; readonly decks: readonly DeckGravado[] }
+  | { readonly ok: false; readonly reason: string };
+
+/** Lógica pura do botão Adicionar/Remover do deck, só no deck do modo escolhido. */
+export function editDeck(
+  record: PlayerRecord,
+  mode: GameMode,
+  cardId: string,
+  direction: 1 | -1,
+  rarityOf: (cardId: string) => CardRarity | null,
+): DeckEdit {
+  const rarity = rarityOf(cardId);
+  if (rarity === null) {
+    return { ok: false, reason: "Carta desconhecida." };
+  }
+  const target = record.decks.find((deck) => deck.mode === mode);
+  if (target === undefined) {
+    return { ok: false, reason: "Você ainda não tem deck neste modo." };
+  }
+  const owned = record.collection.find((entry) => entry.carta === cardId)?.quantidade ?? 0;
+  const changed = direction > 0
+    ? addCopy(target.cardIds, cardId, owned, rarity, record.marketLocked.includes(cardId))
+    : removeCopy(target.cardIds, cardId);
+  if (!changed.ok) {
+    return { ok: false, reason: changed.reason };
+  }
+  return {
+    ok: true,
+    decks: record.decks.map((deck) => (deck.mode === mode ? { ...deck, cardIds: [...changed.deck] } : deck)),
+  };
 }

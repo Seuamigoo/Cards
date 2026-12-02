@@ -14,6 +14,8 @@ import { MemoryStorageAdapter } from "../../src/persistence/index";
 import { catalogEffectText } from "./board/catalogText";
 import { applyDuelInput, initialDuelView } from "./board/duel";
 import type { DuelInput, DuelViewState } from "./board/duel";
+import { resetDrawTracking } from "./board/draw";
+import { resetFieldTracking } from "./board/fieldDiff";
 import { watchDuel } from "./board/fx";
 import type { BoardFx } from "./board/fx";
 import { brasaShowcase } from "./board/showcase";
@@ -22,9 +24,9 @@ import { ADMIN_SECTION_LABEL, DEFAULT_TEST_DUEL, INITIAL_SCREEN, TEST_DUEL_DECKS
 import type { MenuAccess, MenuEntry, MenuEntryId, TestDuelRequest, TestDuelSetup } from "./home";
 import { EMPTY_CARD_FILTER } from "./shell/cardFilters";
 import type { CardFilter } from "./shell/cardFilters";
-import { addCopy, deckSizeStatus, removeCopy } from "./shell/deckRules";
+import { deckSizeStatus } from "./shell/deckRules";
 import { renderCollectionGrid, renderDeckPlace, renderProfile, renderShopPlace, renderStarterPick } from "./shell/places";
-import { applyStarter, createExamplePlayerData, freshAccount, guestRecord } from "./shell/playerData";
+import { applyStarter, createExamplePlayerData, editDeck, freshAccount, guestRecord } from "./shell/playerData";
 import { loadLocalProfile, localProfileStorage, newLocalProfile, saveLocalProfile, usernameProblem } from "./shell/localProfile";
 import type { LocalProfile } from "./shell/localProfile";
 import type { PlayerDataService, PlayerRecord } from "./shell/playerData";
@@ -70,6 +72,8 @@ let playerService: PlayerDataService = createExamplePlayerData(player);
 let cardFilter: CardFilter = EMPTY_CARD_FILTER;
 /** Coleção: mostra o catálogo inteiro em vez de só as cartas do jogador. */
 let collectionShowAll = false;
+/** Motivo da última recusa ao adicionar ou remover carta do deck. */
+let deckNote: string | null = null;
 let selectedCardId: string | null = null;
 let shopTab: ShopTab = "caixas";
 let openBoxId: string | null = null;
@@ -146,8 +150,8 @@ function draw(): void {
         });
       }));
       return;
-    case "deck":
-      app.append(pageWithWallet(renderDeckPlace({
+    case "deck": {
+      const deckPage = renderDeckPlace({
         record: player,
         cards: catalogRegistry(),
         texts: effectText,
@@ -168,8 +172,17 @@ function draw(): void {
         },
         onAdd: () => changeDeck(1),
         onRemove: () => changeDeck(-1),
-      })));
+      });
+      if (deckNote !== null) {
+        const note = document.createElement("p");
+        note.className = "deck-note";
+        note.setAttribute("role", "alert");
+        note.textContent = deckNote;
+        deckPage.prepend(note);
+      }
+      app.append(pageWithWallet(deckPage));
       return;
+    }
     case "collection":
       app.append(pageWithWallet(renderCollectionGrid({
         record: player,
@@ -842,31 +855,25 @@ function changeDeck(direction: 1 | -1): void {
   if (!loaded.ok || selectedCardId === null) {
     return;
   }
-  const card = loaded.registry.get(selectedCardId);
-  if (card === undefined) {
+  const registry = loaded.registry;
+  const rarityOf = (cardId: string) => registry.get(cardId)?.rarity ?? null;
+  const edit = editDeck(player, battleMode, selectedCardId, direction, rarityOf);
+  if (!edit.ok) {
+    deckNote = edit.reason;
+    draw();
     return;
   }
-  const next = player.decks.map((deck) => {
-    if (deck.mode !== battleMode) {
-      return deck;
-    }
-    const owned = player.collection.find((entry) => entry.carta === card.id)?.quantidade ?? 0;
-    if (direction > 0) {
-      const added = addCopy(deck.cardIds, card.id, owned, card.rarity, player.marketLocked.includes(card.id));
-      return added.ok ? { ...deck, cardIds: [...added.deck] } : deck;
-    }
-    const removed = removeCopy(deck.cardIds, card.id);
-    return removed.ok ? { ...deck, cardIds: [...removed.deck] } : deck;
-  });
-  void playerService.saveDecks(next, (cardId) => loaded.ok ? loaded.registry.get(cardId)?.rarity ?? null : null).then((saved) => {
+  void playerService.saveDecks(edit.decks, rarityOf).then((saved) => {
     if (saved.ok) {
       player = saved.record;
+      deckNote = null;
       persistLocal();
+    } else {
+      deckNote = saved.motivo;
     }
     draw();
   });
 }
-
 function pageWithWallet(body: HTMLElement, profileName: string | null = null): HTMLElement {
   const main = document.createElement("main");
   main.className = "hub";
@@ -907,9 +914,13 @@ function balanceMark(label: string, value: number, kind: "crystal" | "essence"):
   icon.className = kind === "crystal" ? "balance-icon crystal" : "balance-icon essence";
   icon.setAttribute("aria-hidden", "true");
   const text = document.createElement("span");
-  text.textContent = `${label} ${new Intl.NumberFormat("pt-BR").format(value)}`;
+  text.className = "wallet-label";
+  text.textContent = label;
+  const amount = document.createElement("span");
+  amount.className = "wallet-value";
+  amount.textContent = new Intl.NumberFormat("pt-BR").format(value);
   item.setAttribute("aria-label", `Saldo de ${label}: ${value}`);
-  item.append(icon, text);
+  item.append(icon, text, amount);
   return item;
 }
 
@@ -961,6 +972,8 @@ function startBot(mode: GameMode, level: BotLevel, cardIds?: readonly string[], 
   }
   botLevel = level;
   duelView = initialDuelView();
+  resetDrawTracking();
+  resetFieldTracking();
   duelError = null;
   battleNote = null;
   botMatch = new GameMatch(mode, ["voce", "bot"], undefined, {
