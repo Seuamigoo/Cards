@@ -10,6 +10,10 @@ export function resolveCardArt(src: string | undefined): string {
     return PLACEHOLDER_ART;
   }
   // blob: é a arte escolhida no Criador de cartas antes de enviar (URL.createObjectURL).
+  // O catálogo antigo (servidor) ainda pode mandar o placeholder .svg; a arte real é .webp.
+  if (/^assets\/cards\/[^/]+\.svg$/.test(src)) {
+    return src.replace(/\.svg$/, ".webp");
+  }
   if (src.startsWith("https://") || src.startsWith("assets/") || src.startsWith("blob:")) {
     return src;
   }

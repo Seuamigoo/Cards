@@ -42,7 +42,7 @@ describe("CardRegistry", () => {
     expect(loaded.registry.get("cidadela-do-rei")).toMatchObject({ kind: "tower", def: 2200 });
     expect(loaded.registry.get("ausente")).toBeUndefined();
     for (const card of loaded.registry.all()) {
-      expect(card.image?.src).toBe(`assets/cards/${card.id}.svg`);
+      expect(card.image?.src).toBe(`assets/cards/${card.id}.webp`);
     }
   });
 

@@ -15,7 +15,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/cidadela-do-rei.svg",
+        "src": "assets/cards/cidadela-do-rei.webp",
         "alt": "Cidadela do Rei"
       }
     },
@@ -32,7 +32,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/necropole-silente.svg",
+        "src": "assets/cards/necropole-silente.webp",
         "alt": "Necrópole Silente"
       }
     },
@@ -48,7 +48,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/planicie-dourada.svg",
+        "src": "assets/cards/planicie-dourada.webp",
         "alt": "Planície Dourada"
       }
     },
@@ -64,7 +64,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/pantano-das-lapides.svg",
+        "src": "assets/cards/pantano-das-lapides.webp",
         "alt": "Pântano das Lápides"
       }
     },
@@ -85,7 +85,7 @@
       "effects": [],
       "flavor": "Recém-treinado, mas já pronto pra batalha, vestindo o sol da Cidadela.",
       "image": {
-        "src": "assets/cards/recruta-da-muralha.svg",
+        "src": "assets/cards/recruta-da-muralha.webp",
         "alt": "Recruta da Muralha"
       }
     },
@@ -110,7 +110,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/arqueira-da-torre-norte.svg",
+        "src": "assets/cards/arqueira-da-torre-norte.webp",
         "alt": "Arqueira da Torre Norte"
       }
     },
@@ -137,7 +137,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/escudeiro-juramentado.svg",
+        "src": "assets/cards/escudeiro-juramentado.webp",
         "alt": "Escudeiro Juramentado"
       }
     },
@@ -164,7 +164,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/lamina-sem-brasao.svg",
+        "src": "assets/cards/lamina-sem-brasao.webp",
         "alt": "Lâmina Sem Brasão"
       }
     },
@@ -189,7 +189,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/cleriga-da-aurora.svg",
+        "src": "assets/cards/cleriga-da-aurora.webp",
         "alt": "Clériga da Aurora"
       }
     },
@@ -214,7 +214,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/mago-da-corte.svg",
+        "src": "assets/cards/mago-da-corte.webp",
         "alt": "Mago da Corte"
       }
     },
@@ -239,7 +239,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/capita-lyra-valmont.svg",
+        "src": "assets/cards/capita-lyra-valmont.webp",
         "alt": "Capitã Lyra Valmont"
       }
     },
@@ -264,7 +264,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/paladino-do-estandarte.svg",
+        "src": "assets/cards/paladino-do-estandarte.webp",
         "alt": "Paladino do Estandarte"
       }
     },
@@ -295,7 +295,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/rei-aldren.svg",
+        "src": "assets/cards/rei-aldren.webp",
         "alt": "Rei Aldren, o Último Bastião"
       }
     },
@@ -320,7 +320,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/filhote-de-brasa.svg",
+        "src": "assets/cards/filhote-de-brasa.webp",
         "alt": "Filhote de Brasa"
       }
     },
@@ -345,7 +345,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/serpe-das-cinzas.svg",
+        "src": "assets/cards/serpe-das-cinzas.webp",
         "alt": "Serpe das Cinzas"
       }
     },
@@ -366,7 +366,7 @@
       "effects": [],
       "flavor": "Há tanto tempo no posto que o próprio túmulo o esqueceu.",
       "image": {
-        "src": "assets/cards/esqueleto-guardiao.svg",
+        "src": "assets/cards/esqueleto-guardiao.webp",
         "alt": "Esqueleto Guardião"
       }
     },
@@ -393,7 +393,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/carnical-faminto.svg",
+        "src": "assets/cards/carnical-faminto.webp",
         "alt": "Carniçal Faminto"
       }
     },
@@ -418,7 +418,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/acolita-do-ossuario.svg",
+        "src": "assets/cards/acolita-do-ossuario.webp",
         "alt": "Acólita do Ossuário"
       }
     },
@@ -445,7 +445,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/arqueiro-espectral.svg",
+        "src": "assets/cards/arqueiro-espectral.webp",
         "alt": "Arqueiro Espectral"
       }
     },
@@ -470,7 +470,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/necromante-velka.svg",
+        "src": "assets/cards/necromante-velka.webp",
         "alt": "Necromante Velka"
       }
     },
@@ -495,7 +495,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/cavaleiro-sem-tumulo.svg",
+        "src": "assets/cards/cavaleiro-sem-tumulo.webp",
         "alt": "Cavaleiro Sem Túmulo"
       }
     },
@@ -520,7 +520,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/rainha-ossuaria-morgala.svg",
+        "src": "assets/cards/rainha-ossuaria-morgala.webp",
         "alt": "Rainha Ossuária Mórgala"
       }
     },
@@ -545,7 +545,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/diabrete-zombeteiro.svg",
+        "src": "assets/cards/diabrete-zombeteiro.webp",
         "alt": "Diabrete Zombeteiro"
       }
     },
@@ -570,7 +570,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/algoz-do-abismo.svg",
+        "src": "assets/cards/algoz-do-abismo.webp",
         "alt": "Algoz do Abismo"
       }
     },
@@ -586,7 +586,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/pocao-de-campanha.svg",
+        "src": "assets/cards/pocao-de-campanha.webp",
         "alt": "Poção de Campanha"
       }
     },
@@ -602,7 +602,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/reforco-de-muralha.svg",
+        "src": "assets/cards/reforco-de-muralha.webp",
         "alt": "Reforço de Muralha"
       }
     },
@@ -618,7 +618,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/lamina-afiada.svg",
+        "src": "assets/cards/lamina-afiada.webp",
         "alt": "Lâmina Afiada"
       }
     },
@@ -634,7 +634,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/estratagema.svg",
+        "src": "assets/cards/estratagema.webp",
         "alt": "Estratagema"
       }
     },
@@ -650,7 +650,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/ariete-de-cerco.svg",
+        "src": "assets/cards/ariete-de-cerco.webp",
         "alt": "Aríete de Cerco"
       }
     },
@@ -666,7 +666,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/chamado-do-limbo.svg",
+        "src": "assets/cards/chamado-do-limbo.webp",
         "alt": "Chamado do Limbo"
       }
     },
@@ -682,7 +682,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/muralha-de-escudos.svg",
+        "src": "assets/cards/muralha-de-escudos.webp",
         "alt": "Muralha de Escudos"
       }
     },
@@ -698,7 +698,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/fosso-de-estacas.svg",
+        "src": "assets/cards/fosso-de-estacas.webp",
         "alt": "Fosso de Estacas"
       }
     },
@@ -714,7 +714,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/contra-ataque.svg",
+        "src": "assets/cards/contra-ataque.webp",
         "alt": "Contra-Ataque"
       }
     },
@@ -739,7 +739,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/dragao-brasa.svg",
+        "src": "assets/cards/dragao-brasa.webp",
         "alt": "Dragão Brasa"
       }
     },
@@ -771,7 +771,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/draconato-kaelthar.svg",
+        "src": "assets/cards/draconato-kaelthar.webp",
         "alt": "Draconato Kaelthar"
       }
     },
@@ -803,7 +803,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/ceifador-carmesim.svg",
+        "src": "assets/cards/ceifador-carmesim.webp",
         "alt": "Ceifador Carmesim"
       }
     },
@@ -820,7 +820,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/arvore-sentinela.svg",
+        "src": "assets/cards/arvore-sentinela.webp",
         "alt": "Árvore-Sentinela"
       }
     },
@@ -837,7 +837,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/fortaleza-da-montanha.svg",
+        "src": "assets/cards/fortaleza-da-montanha.webp",
         "alt": "Fortaleza da Montanha"
       }
     },
@@ -862,7 +862,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/batedora-da-folhagem.svg",
+        "src": "assets/cards/batedora-da-folhagem.webp",
         "alt": "Batedora da Folhagem"
       }
     },
@@ -889,7 +889,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/sentinela-do-bosque.svg",
+        "src": "assets/cards/sentinela-do-bosque.webp",
         "alt": "Sentinela do Bosque"
       }
     },
@@ -916,7 +916,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/lamina-do-crepusculo.svg",
+        "src": "assets/cards/lamina-do-crepusculo.webp",
         "alt": "Lâmina do Crepúsculo"
       }
     },
@@ -941,7 +941,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/oraculo-das-copas.svg",
+        "src": "assets/cards/oraculo-das-copas.webp",
         "alt": "Oráculo das Copas"
       }
     },
@@ -968,7 +968,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/arqueira-mor-sylwen.svg",
+        "src": "assets/cards/arqueira-mor-sylwen.webp",
         "alt": "Arqueira-Mor Sylwen"
       }
     },
@@ -989,7 +989,7 @@
       "effects": [],
       "flavor": "Desce onde a forja não esfria e sobe com o ferro ainda quente.",
       "image": {
-        "src": "assets/cards/mineiro-da-forja-funda.svg",
+        "src": "assets/cards/mineiro-da-forja-funda.webp",
         "alt": "Mineiro da Forja Funda"
       }
     },
@@ -1014,7 +1014,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/besteiro-de-pedra.svg",
+        "src": "assets/cards/besteiro-de-pedra.webp",
         "alt": "Besteiro de Pedra"
       }
     },
@@ -1041,7 +1041,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/escudo-de-bigorna.svg",
+        "src": "assets/cards/escudo-de-bigorna.webp",
         "alt": "Escudo de Bigorna"
       }
     },
@@ -1066,7 +1066,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/sacerdote-das-runas.svg",
+        "src": "assets/cards/sacerdote-das-runas.webp",
         "alt": "Sacerdote das Runas"
       }
     },
@@ -1093,7 +1093,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/rei-ferreiro-thorvak.svg",
+        "src": "assets/cards/rei-ferreiro-thorvak.webp",
         "alt": "Rei-Ferreiro Thorvak"
       }
     },
@@ -1118,7 +1118,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/querubim-vigia.svg",
+        "src": "assets/cards/querubim-vigia.webp",
         "alt": "Querubim Vigia"
       }
     },
@@ -1145,7 +1145,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/guardiao-alado.svg",
+        "src": "assets/cards/guardiao-alado.webp",
         "alt": "Guardião Alado"
       }
     },
@@ -1170,7 +1170,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/mensageira-da-aurora.svg",
+        "src": "assets/cards/mensageira-da-aurora.webp",
         "alt": "Mensageira da Aurora"
       }
     },
@@ -1195,7 +1195,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/arqueira-celeste.svg",
+        "src": "assets/cards/arqueira-celeste.webp",
         "alt": "Arqueira Celeste"
       }
     },
@@ -1222,7 +1222,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/serafim-justiceiro.svg",
+        "src": "assets/cards/serafim-justiceiro.webp",
         "alt": "Serafim Justiceiro"
       }
     },
@@ -1243,7 +1243,7 @@
       "effects": [],
       "flavor": "Gira no mesmo lugar há anos, e ainda não perdeu o compasso.",
       "image": {
-        "src": "assets/cards/engrenagem-sentinela.svg",
+        "src": "assets/cards/engrenagem-sentinela.webp",
         "alt": "Engrenagem Sentinela"
       }
     },
@@ -1268,7 +1268,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/torreta-mecanica.svg",
+        "src": "assets/cards/torreta-mecanica.webp",
         "alt": "Torreta Mecânica"
       }
     },
@@ -1293,7 +1293,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/calculista-de-cobre.svg",
+        "src": "assets/cards/calculista-de-cobre.webp",
         "alt": "Calculista de Cobre"
       }
     },
@@ -1320,7 +1320,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/golem-de-latao.svg",
+        "src": "assets/cards/golem-de-latao.webp",
         "alt": "Golem de Latão"
       }
     },
@@ -1345,7 +1345,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/colosso-de-aco.svg",
+        "src": "assets/cards/colosso-de-aco.webp",
         "alt": "Colosso de Aço"
       }
     },
@@ -1372,7 +1372,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/lobo-da-estepe.svg",
+        "src": "assets/cards/lobo-da-estepe.webp",
         "alt": "Lobo da Estepe"
       }
     },
@@ -1397,7 +1397,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/xama-coruja.svg",
+        "src": "assets/cards/xama-coruja.webp",
         "alt": "Xamã-Coruja"
       }
     },
@@ -1424,7 +1424,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/javali-encouracado.svg",
+        "src": "assets/cards/javali-encouracado.webp",
         "alt": "Javali Encouraçado"
       }
     },
@@ -1451,7 +1451,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/pantera-das-sombras.svg",
+        "src": "assets/cards/pantera-das-sombras.webp",
         "alt": "Pantera das Sombras"
       }
     },
@@ -1476,7 +1476,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/alfa-da-matilha.svg",
+        "src": "assets/cards/alfa-da-matilha.webp",
         "alt": "Alfa da Matilha"
       }
     },
@@ -1501,7 +1501,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/fagulha-viva.svg",
+        "src": "assets/cards/fagulha-viva.webp",
         "alt": "Fagulha Viva"
       }
     },
@@ -1528,7 +1528,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/muralha-de-rocha.svg",
+        "src": "assets/cards/muralha-de-rocha.webp",
         "alt": "Muralha de Rocha"
       }
     },
@@ -1553,7 +1553,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/espirito-da-nevoa.svg",
+        "src": "assets/cards/espirito-da-nevoa.webp",
         "alt": "Espírito da Névoa"
       }
     },
@@ -1578,7 +1578,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/ondina-da-fonte.svg",
+        "src": "assets/cards/ondina-da-fonte.webp",
         "alt": "Ondina da Fonte"
       }
     },
@@ -1603,7 +1603,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/tita-da-tempestade.svg",
+        "src": "assets/cards/tita-da-tempestade.webp",
         "alt": "Titã da Tempestade"
       }
     },
@@ -1630,7 +1630,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/enguia-abissal.svg",
+        "src": "assets/cards/enguia-abissal.webp",
         "alt": "Enguia Abissal"
       }
     },
@@ -1657,7 +1657,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/guardiao-das-fossas.svg",
+        "src": "assets/cards/guardiao-das-fossas.webp",
         "alt": "Guardião das Fossas"
       }
     },
@@ -1682,7 +1682,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/bruxa-das-mares.svg",
+        "src": "assets/cards/bruxa-das-mares.webp",
         "alt": "Bruxa das Marés"
       }
     },
@@ -1709,7 +1709,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/assassino-abissal.svg",
+        "src": "assets/cards/assassino-abissal.webp",
         "alt": "Assassino Abissal"
       }
     },
@@ -1736,7 +1736,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/leviatan-faminto.svg",
+        "src": "assets/cards/leviatan-faminto.webp",
         "alt": "Leviatã Faminto"
       }
     },
@@ -1761,7 +1761,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/larva-operaria.svg",
+        "src": "assets/cards/larva-operaria.webp",
         "alt": "Larva Operária"
       }
     },
@@ -1788,7 +1788,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/zangao-picador.svg",
+        "src": "assets/cards/zangao-picador.webp",
         "alt": "Zangão Picador"
       }
     },
@@ -1813,7 +1813,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/vespa-atiradora.svg",
+        "src": "assets/cards/vespa-atiradora.webp",
         "alt": "Vespa Atiradora"
       }
     },
@@ -1838,7 +1838,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/zeladora-da-colmeia.svg",
+        "src": "assets/cards/zeladora-da-colmeia.webp",
         "alt": "Zeladora da Colmeia"
       }
     },
@@ -1863,7 +1863,7 @@
         }
       ],
       "image": {
-        "src": "assets/cards/rainha-da-colmeia.svg",
+        "src": "assets/cards/rainha-da-colmeia.webp",
         "alt": "Rainha da Colmeia"
       }
     }

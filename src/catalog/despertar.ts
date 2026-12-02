@@ -371,5 +371,5 @@ function escapeXml(value: string): string {
 }
 
 export function despertarImage(card: DespertarCard): { readonly src: string; readonly alt: string } {
-  return { src: `assets/cards/${card.id}.svg`, alt: card.name };
+  return { src: `assets/cards/${card.id}.webp`, alt: card.name };
 }

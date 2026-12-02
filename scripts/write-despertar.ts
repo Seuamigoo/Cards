@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DESPERTAR_CARDS, DESPERTAR_PENDING, despertarImage, placeholderSvg } from "../src/catalog/despertar.ts";
+import { DESPERTAR_CARDS, DESPERTAR_PENDING, despertarImage } from "../src/catalog/despertar.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const cardsDir = resolve(root, "assets/cards");
@@ -24,9 +24,7 @@ const toJson = (card: (typeof DESPERTAR_CARDS)[number]) => ({
   image: despertarImage(card),
 });
 
-for (const card of [...DESPERTAR_CARDS, ...DESPERTAR_PENDING]) {
-  writeFileSync(resolve(cardsDir, `${card.id}.svg`), placeholderSvg(card), "utf8");
-}
+// As artes reais ficam em assets/cards/<id>.webp (não geramos mais placeholders SVG).
 
 const document = {
   version: 1,
