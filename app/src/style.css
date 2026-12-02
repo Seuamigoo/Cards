@@ -1,9 +1,3 @@
-:root {
-  color: #f4f1ea;
-  background: #16130f;
-  font-family: Georgia, "Times New Roman", serif;
-}
-
 body {
   margin: 0;
 }
@@ -35,8 +29,8 @@ nav,
 button {
   font: inherit;
   padding: 10px 14px;
-  border: 1px solid #8d6b3a;
-  background: #2a2118;
+  border: 1px solid var(--gold-line);
+  background: var(--elevated);
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -64,12 +58,12 @@ button:disabled {
 
 .soon {
   margin: 4px 0 0;
-  color: #e0b13a;
+  color: var(--gold);
 }
 
 .server-settings {
   margin-top: 8px;
-  border: 1px solid #3a3126;
+  border: 1px solid var(--line);
   padding: 8px 12px 12px;
 }
 
@@ -91,7 +85,7 @@ button:disabled {
 }
 
 fieldset.choice-set {
-  border: 1px solid #3a3126;
+  border: 1px solid var(--line);
   margin: 0 0 16px;
   padding: 8px 12px;
 }
@@ -107,14 +101,14 @@ li {
   gap: 14px;
   align-items: center;
   padding: 12px 0;
-  border-bottom: 1px solid #3a3126;
+  border-bottom: 1px solid var(--line);
 }
 
 .collection img {
   width: 84px;
   height: 84px;
   object-fit: cover;
-  background: #2a2118;
+  background: var(--elevated);
 }
 
 .duel-screen {
@@ -140,7 +134,7 @@ strong {
 }
 
 span {
-  color: #d9c7a5;
+  color: var(--ink-soft);
 }
 
 .admin-badge {
@@ -150,10 +144,10 @@ span {
   z-index: 50;
   margin: 0;
   padding: 2px 10px;
-  border: 1px solid #8d6b3a;
+  border: 1px solid var(--gold-line);
   border-radius: 999px;
   background: rgba(42, 33, 24, 0.85);
-  color: #e0b13a;
+  color: var(--gold);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -163,7 +157,7 @@ span {
 .admin-area {
   margin-top: 24px;
   padding-top: 12px;
-  border-top: 1px dashed #8d6b3a;
+  border-top: 1px dashed var(--gold-line);
 }
 
 .admin-area h2 {
@@ -171,12 +165,12 @@ span {
   font-size: 1rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #e0b13a;
+  color: var(--gold);
 }
 
 .eyebrow {
   margin: 0 0 4px;
-  color: #e0b13a;
+  color: var(--gold);
   font-size: 0.8rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -207,20 +201,20 @@ span {
 .card-editor textarea {
   font: inherit;
   color: inherit;
-  background: #2a2118;
-  border: 1px solid #8d6b3a;
+  background: var(--elevated);
+  border: 1px solid var(--gold-line);
   padding: 6px 8px;
 }
 
 button.primary {
-  background: #8d6b3a;
-  color: #16130f;
+  background: var(--gold-line);
+  color: var(--surface);
   font-weight: bold;
 }
 
 .test-duel :focus-visible,
 .card-editor :focus-visible {
-  outline: 2px solid #e0b13a;
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
@@ -247,7 +241,7 @@ main.card-editor {
 .card-editor-status {
   min-height: 1.4em;
   margin: 8px 0 12px;
-  color: #e0b13a;
+  color: var(--gold);
 }
 
 .card-editor-layout {
@@ -266,7 +260,7 @@ main.card-editor {
 .card-editor-list,
 .card-editor-form,
 .card-editor-preview {
-  border: 1px solid #3a3126;
+  border: 1px solid var(--line);
   padding: 12px;
   background: rgba(42, 33, 24, 0.35);
 }
@@ -302,7 +296,7 @@ main.card-editor {
 
 .card-editor-items li {
   padding: 4px 0;
-  border-bottom: 1px solid #3a3126;
+  border-bottom: 1px solid var(--line);
 }
 
 .card-editor-item {
@@ -316,13 +310,13 @@ main.card-editor {
 }
 
 .card-editor-item[aria-current="true"] {
-  border-color: #e0b13a;
-  background: #2a2118;
+  border-color: var(--gold);
+  background: var(--elevated);
 }
 
 .card-editor-meta {
   font-size: 0.78rem;
-  color: #b8a684;
+  color: var(--ink-soft);
 }
 
 .editor-field {
@@ -345,7 +339,7 @@ main.card-editor {
 }
 
 .editor-effects {
-  border: 1px solid #3a3126;
+  border: 1px solid var(--line);
   margin: 0 0 10px;
   padding: 8px 12px;
 }
@@ -363,7 +357,7 @@ main.card-editor {
 .counter {
   margin: 0;
   font-size: 0.8rem;
-  color: #b8a684;
+  color: var(--ink-soft);
   text-align: right;
 }
 

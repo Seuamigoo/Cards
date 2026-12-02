@@ -3,6 +3,7 @@ import type { LadderReward } from "../../../src/ai/ladder";
 import { STARTER_DECKS, starterCardIds } from "../../../src/catalog/index";
 import type { CardRarity, GameMode } from "../../../src/domain/index";
 import { addCopy, copyLimit, deckSizeStatus, removeCopy } from "./deckRules";
+import { forgeCost } from "./economy";
 
 /**
  * Formato previsto do servidor:
@@ -24,7 +25,7 @@ export interface DeckGravado {
 
 export interface Movimento {
   readonly id: string;
-  readonly kind: "compra" | "abertura" | "venda" | "recompensa";
+  readonly kind: "compra" | "abertura" | "venda" | "recompensa" | "forja";
   readonly text: string;
   readonly crystals: number;
   readonly essence: number;
@@ -237,4 +238,33 @@ export function applyLadderWin(record: PlayerRecord, level: number): LadderOutco
         ],
       };
   return { record: next, firstClear: true, unlocked: win.unlocked, reward: paid };
+}
+
+/** Forja de Essência: troca Essência por uma cópia da carta. Só em contas com carteira. */
+export function forgeCard(
+  record: PlayerRecord,
+  cardId: string,
+  name: string,
+  rarity: CardRarity,
+): { readonly ok: true; readonly record: PlayerRecord } | { readonly ok: false; readonly motivo: string } {
+  if (!record.economy) {
+    return { ok: false, motivo: "A Forja precisa de um perfil com carteira." };
+  }
+  const cost = forgeCost(rarity);
+  if (record.essence < cost) {
+    return { ok: false, motivo: `Faltam ${cost - record.essence} de Essência.` };
+  }
+  const owned = record.collection.some((entry) => entry.carta === cardId);
+  const collection = owned
+    ? record.collection.map((entry) => (entry.carta === cardId ? { ...entry, quantidade: entry.quantidade + 1 } : entry))
+    : [...record.collection, { carta: cardId, quantidade: 1 }];
+  return {
+    ok: true,
+    record: {
+      ...record,
+      essence: record.essence - cost,
+      collection,
+      ledger: [{ id: `forja-${record.ledger.length}`, kind: "forja", text: `Forja: ${name}`, crystals: 0, essence: -cost }, ...record.ledger],
+    },
+  };
 }

@@ -26,15 +26,22 @@ import type { MenuAccess, MenuEntry, MenuEntryId, TestDuelRequest, TestDuelSetup
 import { EMPTY_CARD_FILTER } from "./shell/cardFilters";
 import type { CardFilter } from "./shell/cardFilters";
 import { deckSizeStatus } from "./shell/deckRules";
-import { renderCollectionGrid, renderDeckPlace, renderProfile, renderShopPlace, renderStarterPick } from "./shell/places";
+import { modeButton, renderCollectionGrid, renderDeckPlace, renderProfile, renderShopPlace, renderStarterPick } from "./shell/places";
+import { renderArtById } from "./board/face";
 import { renderLadderPlace, renderLadderResult } from "./shell/ladderPlace";
-import { applyLadderWin, applyStarter, createExamplePlayerData, editDeck, freshAccount, guestRecord } from "./shell/playerData";
+import { applyLadderWin, applyStarter, forgeCard, createExamplePlayerData, editDeck, freshAccount, guestRecord } from "./shell/playerData";
 import type { LadderOutcome } from "./shell/playerData";
+import type { ShopTab } from "./shell/places";
 import { loadLocalProfile, localProfileStorage, newLocalProfile, saveLocalProfile, usernameProblem } from "./shell/localProfile";
 import type { LocalProfile } from "./shell/localProfile";
 import type { PlayerDataService, PlayerRecord } from "./shell/playerData";
 import { renderUpdateScreen, stubUpdateView } from "./updateScreen";
 import type { UpdateView } from "./updateScreen";
+import "@fontsource/cinzel/latin-400.css";
+import "@fontsource/cinzel/latin-700.css";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-600.css";
+import "./theme.css";
 import "./shell/shell.css";
 import "./style.css";
 
@@ -42,7 +49,6 @@ type Screen = "update" | "gate" | "starter" | "menu" | "battle" | "deck" | "coll
 
 /** Telas da área Admin. Somem assim que a sessão deixa de ser ADMIN. */
 const ADMIN_SCREENS: readonly Screen[] = ["admin", "test-duel"];
-type ShopTab = "caixas" | "decks" | "vendedor" | "mercado";
 
 let loaded: CardRegistryResult = CardRegistry.fromJSON(JSON.stringify(catalogFile));
 let session: Session | null = null;
@@ -81,6 +87,8 @@ let selectedCardId: string | null = null;
 let shopTab: ShopTab = "caixas";
 let openBoxId: string | null = null;
 let reveal: readonly string[] = [];
+let forgeCardId: string | null = null;
+let forgeNote: string | null = null;
 let testSetup: TestDuelSetup = DEFAULT_TEST_DUEL;
 /** Pedido da partida de teste em curso. `null` no duelo normal. */
 let testDuel: TestDuelRequest | null = null;
@@ -216,7 +224,20 @@ function draw(): void {
         onTab: (tab) => {
           shopTab = tab;
           reveal = [];
+          forgeNote = null;
           draw();
+        },
+        forge: {
+          essence: player.essence,
+          enabled: player.economy,
+          cardId: forgeCardId,
+          note: forgeNote,
+          onPick: (cardId) => {
+            forgeCardId = cardId;
+            forgeNote = null;
+            draw();
+          },
+          onForge: forgeSelected,
         },
         openBoxId,
         onOpenBox: (id) => {
@@ -411,17 +432,61 @@ function renderServerSettings(): HTMLElement {
   return details;
 }
 
+function forgeSelected(cardId: string): void {
+  const card = catalogRegistry().get(cardId);
+  if (card === undefined) {
+    return;
+  }
+  const result = forgeCard(player, card.id, card.name, card.rarity);
+  if (result.ok) {
+    player = result.record;
+    playerService = createExamplePlayerData(player);
+    persistLocal();
+    forgeNote = `${card.name} forjada e adicionada à coleção.`;
+  } else {
+    forgeNote = result.motivo;
+  }
+  forgeCardId = cardId;
+  draw();
+}
+
 function renderMenu(): HTMLElement {
   const main = document.createElement("main");
+  main.className = "menu-split";
+  const art = document.createElement("div");
+  art.className = "menu-art";
   const title = document.createElement("h1");
   title.textContent = "Convergência";
+  art.append(renderArtById("rei-aldren"), title);
+  const panel = document.createElement("div");
+  panel.className = "menu-panel";
   const intro = document.createElement("p");
   intro.textContent = guest ? "Convidado. Seus dados não são salvos." : localProfile !== null ? `Perfil ${localProfile.username}. Salvo neste aparelho.` : "Escolha uma entrada.";
+  if (menuAccess() === "account") {
+    panel.append(walletBar());
+  }
+  const entries = menuFor(currentAccess());
+  const battle = entries.find((item) => item.id === "battle");
+  const play = actionButton("BATALHAR", () => openHome("battle"));
+  play.className = "menu-play";
+  play.disabled = battle?.ready !== true;
+  const modes = document.createElement("div");
+  modes.className = "segment";
+  modes.setAttribute("aria-label", "Modo do duelo");
+  modes.append(
+    modeButton("Clássico", battleMode === "classic", () => {
+      battleMode = "classic";
+      draw();
+    }),
+    modeButton("Blitz", battleMode === "blitz", () => {
+      battleMode = "blitz";
+      draw();
+    }),
+  );
   const nav = document.createElement("nav");
   nav.className = "menu-nav";
   nav.setAttribute("aria-label", "Menu principal");
-  const entries = menuFor(currentAccess());
-  for (const entry of entries.filter((item) => item.section === "player")) {
+  for (const entry of entries.filter((item) => item.section === "player" && item.id !== "battle")) {
     nav.append(menuButton(entry));
   }
   nav.append(actionButton("Sair", () => {
@@ -433,6 +498,7 @@ function renderMenu(): HTMLElement {
     screen = "gate";
     draw();
   }));
+  panel.append(intro, play, modes, nav);
   const adminEntries = entries.filter((item) => item.section === "admin");
   if (adminEntries.length > 0) {
     const area = document.createElement("section");
@@ -448,18 +514,9 @@ function renderMenu(): HTMLElement {
       adminNav.append(menuButton(entry));
     }
     area.append(heading, adminNav);
-    main.append(title);
-    if (menuAccess() === "account") {
-      main.append(walletBar());
-    }
-    main.append(intro, nav, area);
-    return main;
+    panel.append(area);
   }
-  if (menuAccess() === "account") {
-    main.append(title, walletBar(), intro, nav);
-  } else {
-    main.append(title, intro, nav);
-  }
+  main.append(art, panel);
   return main;
 }
 

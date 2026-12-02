@@ -4,7 +4,7 @@ import { MODE_CONFIGS } from "../../../src/domain/index";
 import { bandFromCard } from "../board/bands";
 import { faceCopy } from "../board/catalogText";
 import { renderArtById, renderCardFace } from "../board/face";
-import { installCardGrid, renderCardPick, renderCardTile, tabStop } from "./cardPick";
+import { installCardGrid, renderCardTile, tabStop } from "./cardPick";
 import {
   CLASSES,
   RACES,
@@ -18,7 +18,7 @@ import {
 } from "./cardFilters";
 import type { CardFilter } from "./cardFilters";
 import { ADD_DISABLED_NO_COPIES, copiesInDeck, deckEditOffer, deckSizeStatus } from "./deckRules";
-import { RARITY_ORDER, chancesByRarity, marketSplit } from "./economy";
+import { RARITY_ORDER, chancesByRarity, forgeCost, marketSplit } from "./economy";
 import { formatNumber, formatPercent, kindLabel, rarityLabel, tagLabel } from "./labels";
 import type { Movimento, PlayerRecord } from "./playerData";
 import { EXAMPLE_NOTICE, exampleShowcase } from "./shopSource";
@@ -41,7 +41,7 @@ export function renderDeckPlace(options: {
   page.className = "deck-layout";
   const deck = options.record.decks.find((item) => item.mode === options.mode);
   const ids = deck?.cardIds ?? [];
-  page.append(deckPanel(options, ids), stagePanel(options, ids), lineageNote(options.mode), collectionStrip(options));
+  page.append(collectionStrip(options), deckPanel(options, ids), stagePanel(options, ids));
   return page;
 }
 
@@ -56,31 +56,35 @@ function deckPanel(options: Parameters<typeof renderDeckPlace>[0], ids: readonly
     modeButton("Clássico", options.mode === "classic", () => options.onMode("classic")),
     modeButton("Blitz", options.mode === "blitz", () => options.onMode("blitz")),
   );
+  const limits = MODE_CONFIGS[options.mode];
   const status = deckSizeStatus(options.mode, ids.length);
   const count = document.createElement("p");
-  count.textContent = `${ids.length} cartas. ${status.valid ? "Deck válido." : status.reason ?? ""}`;
-  const grid = document.createElement("div");
-  grid.className = "deck-scroll";
-  ids.forEach((cardId, index) => {
+  count.className = status.valid ? "deck-count is-valid" : "deck-count";
+  count.textContent = `${ids.length} / ${limits.mainDeckMin}–${limits.mainDeckMax}`;
+  if (status.reason !== null) {
+    count.title = status.reason;
+  }
+  const list = document.createElement("ul");
+  list.className = "deck-list";
+  for (const cardId of new Set(ids)) {
     const card = options.cards.get(cardId);
     if (card === undefined) {
-      return;
+      continue;
     }
-    grid.append(renderCardPick({
-      card,
-      texts: options.texts,
-      instanceKey: `deck:${options.mode}:${index}:${card.id}`,
-      focusKey: `deck-${index}`,
-      pressed: card.id === options.selectedId,
-      tabIndex: tabStop(index, ids.findIndex((id) => id === options.selectedId)),
-      onSelect: () => options.onSelect(card.id),
-    }));
-  });
-  installCardGrid(grid);
-  panel.append(title, toggle, count, grid);
+    const item = document.createElement("li");
+    const row = action(card.name, false, () => options.onSelect(card.id));
+    row.className = "deck-row";
+    row.dataset.kind = card.kind;
+    row.setAttribute("aria-pressed", card.id === options.selectedId ? "true" : "false");
+    const copies = document.createElement("b");
+    copies.textContent = `x${copiesInDeck(ids, card.id)}`;
+    row.append(copies);
+    item.append(row);
+    list.append(item);
+  }
+  panel.append(title, toggle, count, list, lineageNote(options.mode));
   return panel;
 }
-
 function stagePanel(options: Parameters<typeof renderDeckPlace>[0], ids: readonly string[]): HTMLElement {
   const panel = document.createElement("section");
   panel.className = "stage-panel";
@@ -227,11 +231,23 @@ function filterBar(cards: readonly Card[], filter: CardFilter, onFilter: (filter
   return bar;
 }
 
+export type ShopTab = "caixas" | "decks" | "vendedor" | "mercado" | "forja";
+
+export interface ForgeView {
+  readonly essence: number;
+  readonly enabled: boolean;
+  readonly cardId: string | null;
+  readonly note: string | null;
+  readonly onPick: (cardId: string) => void;
+  readonly onForge: (cardId: string) => void;
+}
+
 export function renderShopPlace(options: {
   readonly cards: CardRegistry;
   readonly texts: ReadonlyMap<string, string>;
-  readonly tab: "caixas" | "decks" | "vendedor" | "mercado";
-  readonly onTab: (tab: "caixas" | "decks" | "vendedor" | "mercado") => void;
+  readonly tab: ShopTab;
+  readonly onTab: (tab: ShopTab) => void;
+  readonly forge: ForgeView;
   readonly openBoxId: string | null;
   readonly onOpenBox: (id: string) => void;
   readonly reveal: readonly string[];
@@ -253,7 +269,7 @@ export function renderShopPlace(options: {
   const tabs = document.createElement("div");
   tabs.className = "segment shop-tabs";
   tabs.setAttribute("role", "tablist");
-  for (const tab of [["caixas", "Caixas"], ["decks", "Decks prontos"], ["vendedor", "Vendedor especial"], ["mercado", "Mercado"]] as const) {
+  for (const tab of [["caixas", "Caixas"], ["decks", "Decks prontos"], ["vendedor", "Vendedor especial"], ["mercado", "Mercado"], ["forja", "Forja de Essência"]] as const) {
     const button = modeButton(tab[1], options.tab === tab[0], () => options.onTab(tab[0]));
     button.setAttribute("role", "tab");
     tabs.append(button);
@@ -268,6 +284,13 @@ export function renderShopPlace(options: {
         grid.append(boxArticle(box, options));
       }
       page.append(grid);
+      if (options.reveal.length > 0) {
+        page.append(revealRow(options.reveal, options));
+      }
+      const open = shop.boxes.find((box) => box.id === options.openBoxId);
+      if (open !== undefined) {
+        page.append(ratesModal(open, options));
+      }
       break;
     case "decks":
       for (const deck of shop.readyDecks) {
@@ -301,6 +324,9 @@ export function renderShopPlace(options: {
       page.append(grid);
       break;
     }
+    case "forja":
+      page.append(forgePanel(options.forge, options.cards, options.texts));
+      break;
     default: {
       const unexpected: never = options.tab;
       page.append(String(unexpected));
@@ -366,61 +392,114 @@ function coverFan(ids: readonly string[], label: string): HTMLElement {
 function boxArticle(box: ShopBox, options: Parameters<typeof renderShopPlace>[0]): HTMLElement {
   const article = document.createElement("article");
   article.className = "shop-card box-card";
-  const open = options.openBoxId === box.id;
-  if (open) {
-    article.classList.add("is-open");
-  }
   const cover = coverFan(coverIds(box.cardIds, options.cards, 3), `Capa da ${box.name}`);
   cover.append(priceSeal(box.crystalPrice, "Cristais"));
+  const info = action("i", false, () => options.onOpenBox(box.id));
+  info.className = "box-info";
+  info.setAttribute("aria-label", `Taxas de raridade da ${box.name}`);
   const title = document.createElement("h2");
   title.textContent = box.name;
   const sub = document.createElement("p");
   sub.className = "shop-sub";
-  sub.textContent = `${box.draws} cartas por caixa · ${box.cardIds.length} cartas possíveis`;
-  const buttons = document.createElement("div");
-  buttons.className = "shop-actions";
+  sub.textContent = `${box.draws} cartas por caixa · ${box.cardIds.length} possíveis`;
   const buy = action("Abrir caixa (exemplo)", false, () => {
     options.onReveal(box.cardIds.slice(0, box.draws));
   });
   buy.classList.add("is-primary");
-  const toggle = action(open ? "Ocultar lista e chances" : "Ver lista e chances", false, () => options.onOpenBox(box.id));
-  toggle.classList.add("is-ghost");
-  buttons.append(buy, toggle);
-  article.append(cover, title, sub, buttons);
-  if (open) {
-    const shares = chancesByRarity(box.cardIds, (cardId) => options.cards.get(cardId)?.rarity ?? "comum");
-    const chances = document.createElement("ul");
-    chances.className = "shop-chances";
-    chances.setAttribute("aria-label", `Chances da ${box.name}`);
-    for (const share of shares) {
-      const item = document.createElement("li");
-      item.textContent = `${rarityLabel(share.rarity)}: ${share.count} de ${share.total} (${formatPercent(share.count, share.total)})`;
-      chances.append(item);
-    }
-    const names = document.createElement("ul");
-    names.className = "shop-names";
-    for (const cardId of box.cardIds) {
-      const item = document.createElement("li");
-      item.textContent = options.cards.get(cardId)?.name ?? cardId;
-      names.append(item);
-    }
-    article.append(chances, names);
-  }
-  if (options.reveal.length > 0 && open) {
-    const reveal = document.createElement("div");
-    reveal.className = "box-reveal";
-    for (const cardId of options.reveal) {
-      const card = options.cards.get(cardId);
-      if (card === undefined) {
-        continue;
-      }
-      reveal.append(renderCardFace(card, bandFromCard(card), faceCopy(card, options.texts), `reveal:${card.id}`));
-    }
-    article.append(reveal);
-  }
+  const buttons = document.createElement("div");
+  buttons.className = "shop-actions";
+  buttons.append(buy);
+  article.append(cover, info, title, sub, buttons);
   return article;
 }
 
+/** Modal das taxas: a chance de cada raridade vem da composição real da caixa. */
+function ratesModal(box: ShopBox, options: Parameters<typeof renderShopPlace>[0]): HTMLElement {
+  const overlay = document.createElement("div");
+  overlay.className = "shop-modal";
+  const dialog = document.createElement("div");
+  dialog.className = "shop-modal-card";
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-label", `Taxas de raridade da ${box.name}`);
+  const title = document.createElement("h2");
+  title.textContent = `Taxas · ${box.name}`;
+  const chances = document.createElement("ul");
+  chances.className = "shop-chances";
+  for (const share of chancesByRarity(box.cardIds, (cardId) => options.cards.get(cardId)?.rarity ?? "comum")) {
+    const item = document.createElement("li");
+    item.dataset.rarity = share.rarity;
+    item.textContent = `${rarityLabel(share.rarity)}: ${formatPercent(share.count, share.total)} (${share.count} de ${share.total})`;
+    chances.append(item);
+  }
+  const names = document.createElement("p");
+  names.className = "shop-names";
+  names.textContent = box.cardIds.map((cardId) => options.cards.get(cardId)?.name ?? cardId).join(" · ");
+  const close = action("Fechar", false, () => options.onOpenBox(box.id));
+  close.classList.add("is-primary");
+  const actions = document.createElement("div");
+  actions.className = "shop-actions";
+  actions.append(close);
+  dialog.append(title, chances, names, actions);
+  overlay.append(dialog);
+  return overlay;
+}
+
+function revealRow(ids: readonly string[], options: Parameters<typeof renderShopPlace>[0]): HTMLElement {
+  const reveal = document.createElement("div");
+  reveal.className = "box-reveal";
+  for (const cardId of ids) {
+    const card = options.cards.get(cardId);
+    if (card !== undefined) {
+      reveal.append(renderCardFace(card, bandFromCard(card), faceCopy(card, options.texts), `reveal:${card.id}`));
+    }
+  }
+  return reveal;
+}
+
+function forgePanel(forge: ForgeView, cards: CardRegistry, texts: ReadonlyMap<string, string>): HTMLElement {
+  const panel = document.createElement("section");
+  panel.className = "forge-panel";
+  const title = document.createElement("h2");
+  title.textContent = "Forja de Essência";
+  const note = document.createElement("p");
+  note.className = "shop-note";
+  note.textContent = `Crie uma cópia de qualquer carta com Essência. Saldo: ${formatNumber(forge.essence)} Essência.`;
+  const pick = document.createElement("select");
+  const sorted = [...cards.all()].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  for (const card of sorted) {
+    const option = document.createElement("option");
+    option.value = card.id;
+    option.textContent = `${card.name} · ${rarityLabel(card.rarity)} · ${formatNumber(forgeCost(card.rarity))}`;
+    pick.append(option);
+  }
+  const card = cards.get(forge.cardId ?? "") ?? sorted[0];
+  pick.value = card?.id ?? "";
+  pick.addEventListener("change", () => forge.onPick(pick.value));
+  panel.append(title, note, labeled("Carta", pick));
+  if (card !== undefined) {
+    const cost = forgeCost(card.rarity);
+    const button = action(`Forjar por ${formatNumber(cost)} Essência`, !forge.enabled || forge.essence < cost, () => forge.onForge(card.id));
+    button.classList.add("is-primary");
+    const actions = document.createElement("div");
+    actions.className = "shop-actions";
+    actions.append(button);
+    const row = document.createElement("div");
+    row.className = "forge-row";
+    row.append(renderCardFace(card, bandFromCard(card), faceCopy(card, texts), `forge:${card.id}`), actions);
+    panel.append(row);
+  }
+  if (!forge.enabled) {
+    panel.append(reason("A Forja precisa de um perfil local com carteira."));
+  }
+  if (forge.note !== null) {
+    const done = document.createElement("p");
+    done.setAttribute("role", "status");
+    done.textContent = forge.note;
+    panel.append(done);
+  }
+  return panel;
+}
 function deckArticle(deck: ReadyDeckOffer, cards: CardRegistry): HTMLElement {
   const article = document.createElement("article");
   article.className = "shop-card box-card deck-offer";
@@ -598,6 +677,8 @@ function kindName(kind: Movimento["kind"]): string {
       return "Abertura";
     case "recompensa":
       return "Recompensa";
+    case "forja":
+      return "Forja";
     case "venda":
       return "Venda";
     default: {
@@ -636,7 +717,7 @@ function labeled(text: string, control: HTMLElement): HTMLLabelElement {
   return wrapper;
 }
 
-function modeButton(label: string, pressed: boolean, onClick: () => void): HTMLButtonElement {
+export function modeButton(label: string, pressed: boolean, onClick: () => void): HTMLButtonElement {
   const button = action(label, false, onClick);
   button.setAttribute("aria-pressed", pressed ? "true" : "false");
   return button;

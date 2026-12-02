@@ -1,0 +1,41 @@
+/* Tema único (Blueprint Mestre): cores, fontes e molduras. Fontes embutidas via @fontsource (sem rede). */
+:root {
+  --bg: #0c0a08;
+  --surface: #16130f;
+  --elevated: #211c16;
+  --line: #3a3126;
+  --gold: #c89b3c;
+  --gold-hi: #f2d48a;
+  --gold-bright: #f6d777;
+  --gold-line: #8d6b3a;
+  --gold-deep: #6b4e2e;
+  --on-gold: #2a1c05;
+  --ink: #efe4cc;
+  --ink-soft: #d9c7a5;
+  --ink-dim: #9a8a6c;
+  --frame-monster: #b87333;
+  --frame-tower: #8c9ba5;
+  --frame-biome: #2e8b57;
+  --frame-spell: #2b7a9b;
+  --frame-trap: #9b2b5a;
+  --card-text-bg: rgba(15, 13, 10, 0.92);
+  --font-title: "Cinzel", Georgia, serif;
+  --font-text: "Inter", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: var(--font-text);
+}
+
+h1,
+h2,
+h3,
+.card-title,
+.zoom-name {
+  font-family: var(--font-title);
+}
+
+[data-kind="monster"] { --frame: var(--frame-monster); }
+[data-kind="tower"] { --frame: var(--frame-tower); }
+[data-kind="biome"] { --frame: var(--frame-biome); }
+[data-kind="spell"] { --frame: var(--frame-spell); }
+[data-kind="trap"] { --frame: var(--frame-trap); }

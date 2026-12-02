@@ -38,6 +38,11 @@ export const VENDOR_ESSENCE: Readonly<Record<"epica" | "lendaria" | "mitica", nu
   mitica: 10000,
 };
 
+/** Forja de Essência: criar uma cópia custa 10× o que ela rende ao ser desfeita (bate com o vendedor). */
+export function forgeCost(rarity: CardRarity): number {
+  return SALVAGE_ESSENCE[rarity] * 10;
+}
+
 export interface RarityShare {
   readonly rarity: CardRarity;
   readonly count: number;

@@ -1,12 +1,12 @@
 import "./board.css";
 import { opponentOf } from "../../../src/domain/index";
-import type { BoardState, Card, PlayerIndex, PlayerState, SpellTrapCard } from "../../../src/domain/index";
+import type { BoardState, Card, Phase, PlayerIndex, PlayerState, SpellTrapCard } from "../../../src/domain/index";
 import { bandFromCard, fieldMonsterBand, fieldTowerBand, monsterBand, towerBand } from "./bands";
 import type { NameBand } from "./bands";
 import { cardInstanceKey } from "./cardKey";
 import { faceCopy } from "./catalogText";
-import { duelOffers } from "./duel";
-import type { DuelInput, DuelOffers, DuelViewState, PendingAction, SlotCue, SlotRole, ZoneCue } from "./duel";
+import { duelOffers, phaseLabel } from "./duel";
+import type { DuelInput, DuelOffers, DuelSelection, DuelViewState, PendingAction, SlotCue, SlotRole, ZoneCue } from "./duel";
 import { deckLayers, drawPending, trackDraws } from "./draw";
 import { playDrawFx } from "./drawFx";
 import { renderCardFace, renderCardImage } from "./face";
@@ -41,7 +41,7 @@ export function renderDuel(options: {
   const offers = duelOffers(state, viewer, view.selection);
   const zoom = zoomTarget(state, viewer, view);
   const root = document.createElement("section");
-  root.className = zoom === null ? "duel" : "duel has-zoom";
+  root.className = "duel";
   root.dataset.mode = state.config.mode;
   root.style.setProperty("--monster-slots", String(state.config.monsterSlots));
   root.style.setProperty("--spell-slots", String(state.config.spellTrapSlots));
@@ -59,14 +59,17 @@ export function renderDuel(options: {
   stage.className = "table-stage";
   const plane = document.createElement("div");
   plane.className = planeClass(state);
-  const sideOptions = { state, viewer, offers, texts, view, fx, onInput, waitingDraw };
+  const attackerAtk = attackerAttack(state, viewer, view.selection);
+  const sideOptions = { state, viewer, offers, texts, view, fx, onInput, waitingDraw, attackerAtk };
   plane.append(
     renderSide({ ...sideOptions, player: state.players[opponentOf(viewer)], playerIndex: opponentOf(viewer), opponent: true }),
     renderSide({ ...sideOptions, player: state.players[viewer], playerIndex: viewer, opponent: false }),
   );
   stage.append(plane);
-  root.append(
-    renderHud(state, viewer, offers, options.onMode, options.modeId, options.onBack, onInput, error, options.opponentName),
+  const center = document.createElement("div");
+  center.className = "duel-center";
+  center.append(
+    renderHud(state, viewer, offers, options.onBack, onInput, error, options.opponentName),
     heading,
     status,
     summary,
@@ -74,9 +77,11 @@ export function renderDuel(options: {
     renderPositionChoice(offers, onInput),
     renderYourHand(state.players[viewer], viewer, view, texts, onInput, waitingDraw),
   );
-  if (zoom !== null) {
-    root.append(renderZoomPanel(zoom, state, viewer, texts, onInput));
-  }
+  root.append(
+    zoom === null ? emptyInspector() : renderZoomPanel(zoom, state, viewer, texts, onInput),
+    center,
+    renderRail(state, viewer, offers, options, waitingDraw),
+  );
   const dialog = renderDialog(state, viewer, view, texts, onInput);
   if (dialog !== null) {
     root.append(dialog);
@@ -105,6 +110,7 @@ function renderSide(options: {
   readonly onInput: (input: DuelInput) => void;
   readonly opponent: boolean;
   readonly waitingDraw: boolean;
+  readonly attackerAtk: number | null;
 }): HTMLElement {
   const section = document.createElement("section");
   section.className = options.opponent ? "side side-opponent" : "side side-you";
@@ -152,8 +158,6 @@ function renderHud(
   state: BoardState,
   viewer: PlayerIndex,
   offers: DuelOffers,
-  onMode: ((mode: string) => void) | undefined,
-  modeId: string | undefined,
   onBack: (() => void) | undefined,
   onInput: (input: DuelInput) => void,
   error: string | null,
@@ -194,10 +198,6 @@ function renderHud(
   }
   const right = document.createElement("div");
   right.className = "hud-right";
-  right.append(renderHudActions(offers, onInput));
-  if (onMode !== undefined) {
-    right.append(renderModeSelect(onMode, modeId));
-  }
   const hp = document.createElement("p");
   hp.className = "hp hp-you";
   hp.textContent = `Você ${you.hp}/${state.config.playerHp}`;
@@ -227,6 +227,96 @@ function hpReadout(
   button.setAttribute("aria-label", `${attackLabel}. HP ${current} de ${max}`);
   button.addEventListener("click", onAttack);
   return button;
+}
+
+const PHASES: readonly Phase[] = ["draw", "main1", "battle", "main2", "end"];
+
+/** Trilho à direita: fases, botões de fase e as pilhas do jogador com contagem. */
+function renderRail(
+  state: BoardState,
+  viewer: PlayerIndex,
+  offers: DuelOffers,
+  options: { readonly onMode?: (mode: string) => void; readonly modeId?: string; readonly onInput: (input: DuelInput) => void },
+  waitingDraw: boolean,
+): HTMLElement {
+  const { onInput } = options;
+  const rail = document.createElement("aside");
+  rail.className = "duel-rail";
+  rail.setAttribute("aria-label", "Fases e pilhas");
+  const phases = document.createElement("ol");
+  phases.className = "rail-phases";
+  for (const phase of PHASES) {
+    const item = document.createElement("li");
+    item.textContent = phaseLabel(phase);
+    if (phase === state.phase) {
+      item.setAttribute("aria-current", "step");
+    }
+    phases.append(item);
+  }
+  rail.append(phases, renderHudActions(offers, onInput));
+  if (options.onMode !== undefined) {
+    rail.append(renderModeSelect(options.onMode, options.modeId));
+  }
+  const you = state.players[viewer];
+  const piles = document.createElement("div");
+  piles.className = "rail-piles";
+  piles.append(
+    railPile("Deck", you.deck.length, waitingDraw ? () => onInput({ type: "draw-deck" }) : null),
+    railPile("Linhagem", you.lineageDeck.length, null),
+    railPile("Limbo", you.limbo.length + you.graveyard.length, () => onInput({ type: "limbo", player: viewer })),
+  );
+  rail.append(piles);
+  return rail;
+}
+
+function railPile(name: string, count: number, onClick: (() => void) | null): HTMLElement {
+  const pile = document.createElement("button");
+  pile.type = "button";
+  pile.className = "rail-pile";
+  pile.disabled = onClick === null;
+  pile.setAttribute("aria-label", `${name}: ${count} ${noun(count)}`);
+  pile.append(pileCount(count), pileName(name));
+  if (onClick !== null) {
+    pile.addEventListener("click", onClick);
+  }
+  return pile;
+}
+
+function emptyInspector(): HTMLElement {
+  const panel = document.createElement("aside");
+  panel.className = "zoom-panel is-empty";
+  const hint = document.createElement("p");
+  hint.textContent = "Selecione uma carta para ver os detalhes.";
+  panel.append(hint);
+  return panel;
+}
+
+/** ATK do monstro selecionado para atacar (prévia da Torre), ou `null`. */
+function attackerAttack(state: BoardState, viewer: PlayerIndex, selection: DuelSelection): number | null {
+  if (selection.handIndex !== null || selection.zoneIndex === null) {
+    return null;
+  }
+  const band = fieldMonsterBand(state.players[viewer], selection.zoneIndex, state.players[opponentOf(viewer)]);
+  return band?.kind === "monster" ? band.atk : null;
+}
+
+/** Selo da Torre: Nv e DEF atual/máx, rachadura abaixo de 50% e prévia do ataque no hover. */
+function markTower(zone: HTMLElement, player: PlayerState, attackerAtk: number | null): void {
+  const band = fieldTowerBand(player);
+  if (band === null || band.kind !== "tower") {
+    return;
+  }
+  zone.classList.toggle("is-cracked", band.current * 2 < band.printed);
+  const badge = document.createElement("span");
+  badge.className = "tower-badge";
+  badge.textContent = `Nv — · DEF ${band.current}/${band.printed}`;
+  if (attackerAtk !== null) {
+    const preview = document.createElement("span");
+    preview.className = "tower-preview";
+    preview.textContent = attackerAtk > band.current ? "Cai: DEF 0" : `Resiste: DEF ${band.current}`;
+    badge.append(preview);
+  }
+  zone.append(badge);
 }
 
 function renderHudActions(offers: DuelOffers, onInput: (input: DuelInput) => void): HTMLElement {
@@ -331,6 +421,7 @@ function renderField(options: {
   readonly onInput: (input: DuelInput) => void;
   readonly opponent: boolean;
   readonly fx: readonly BoardFx[];
+  readonly attackerAtk: number | null;
 }, spellFirst: boolean, leadContent: HTMLElement | null, tailContent: HTMLElement | null): HTMLElement {
   const scroll = document.createElement("div");
   scroll.className = "board-scroll";
@@ -362,6 +453,7 @@ function renderField(options: {
     !options.opponent && biomeCue.role === "play" ? (handIndex) => options.onInput({ type: "drop-biome", handIndex }) : null,
   );
   towerZone.dataset.slot = `t:${options.playerIndex}:0`;
+  markTower(towerZone, options.player, options.opponent && towerCue.role === "attack" ? options.attackerAtk : null);
   biomeZone.dataset.slot = `b:${options.playerIndex}:0`;
   if (options.opponent) {
     monsters.append(biomeZone, monsterRow, towerZone);
