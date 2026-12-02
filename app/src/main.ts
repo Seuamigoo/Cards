@@ -68,6 +68,8 @@ let guestStarter = "vanguarda-do-reino";
 let player: PlayerRecord = guestRecord();
 let playerService: PlayerDataService = createExamplePlayerData(player);
 let cardFilter: CardFilter = EMPTY_CARD_FILTER;
+/** Coleção: mostra o catálogo inteiro em vez de só as cartas do jogador. */
+let collectionShowAll = false;
 let selectedCardId: string | null = null;
 let shopTab: ShopTab = "caixas";
 let openBoxId: string | null = null;
@@ -175,6 +177,11 @@ function draw(): void {
         texts: effectText,
         filter: cardFilter,
         selectedId: selectedCardId,
+        showAll: collectionShowAll,
+        onShowAll: (value) => {
+          collectionShowAll = value;
+          draw();
+        },
         onFilter: (filter) => {
           cardFilter = filter;
           draw();

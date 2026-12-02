@@ -158,12 +158,31 @@ export function renderCollectionGrid(options: {
   readonly selectedId: string | null;
   readonly onFilter: (filter: CardFilter) => void;
   readonly onSelect: (cardId: string) => void;
+  /** Mostra o catálogo inteiro (com 0 cópias nas que o jogador não tem). */
+  readonly showAll?: boolean;
+  readonly onShowAll?: (value: boolean) => void;
 }): HTMLElement {
-  const owned = options.record.collection
+  const ownedEntries = options.record.collection
     .map((entry) => ({ card: options.cards.get(entry.carta), count: entry.quantidade }))
     .filter((entry): entry is { card: Card; count: number } => entry.card !== undefined);
+  const owned = options.showAll === true
+    ? options.cards.all().map((card) => ({ card, count: ownedEntries.find((entry) => entry.card.id === card.id)?.count ?? 0 }))
+    : ownedEntries;
   const visible = filterCards(owned.map((entry) => entry.card), options.filter);
   const root = document.createElement("div");
+  if (options.onShowAll !== undefined) {
+    const onShowAll = options.onShowAll;
+    const label = document.createElement("label");
+    label.className = "choice";
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.checked = options.showAll === true;
+    toggle.addEventListener("change", () => onShowAll(toggle.checked));
+    const text = document.createElement("span");
+    text.textContent = `Ver o catálogo completo (${options.cards.all().length} cartas)`;
+    label.append(toggle, text);
+    root.append(label);
+  }
   root.append(filterBar(owned.map((entry) => entry.card), options.filter, options.onFilter));
   const grid = document.createElement("div");
   grid.className = "collection-grid";
@@ -232,7 +251,7 @@ export function renderShopPlace(options: {
     tabs.append(button);
   }
   page.append(banner, tabs);
-  const shop = exampleShowcase();
+  const shop = exampleShowcase(options.cards.all().map((card) => card.id));
   switch (options.tab) {
     case "caixas":
       for (const box of shop.boxes) {

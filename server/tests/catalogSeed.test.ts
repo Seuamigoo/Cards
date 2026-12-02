@@ -34,6 +34,23 @@ describe("catálogo inicial", () => {
     expect(await prisma.cardRecord.count({ where: { id: "recruta-da-muralha" } })).toBe(1);
   });
 
+  it("realinha o placeholder .svg antigo para a arte .webp e publica uma versão nova", async () => {
+    await seedCatalog(prisma);
+    await prisma.cardRecord.update({ where: { id: "alfa-da-matilha" }, data: { imagePath: "assets/cards/alfa-da-matilha.svg" } });
+    await prisma.cardRecord.update({ where: { id: "recruta-da-muralha" }, data: { imagePath: "uploads/recruta-da-muralha.png" } });
+    const before = await prisma.catalogVersion.findFirst({ orderBy: { version: "desc" } });
+    const result = await seedCatalog(prisma);
+    expect(result.published).toBe(true);
+    const fixed = await prisma.cardRecord.findUnique({ where: { id: "alfa-da-matilha" } });
+    expect(fixed?.imagePath).toBe("assets/cards/alfa-da-matilha.webp");
+    const uploaded = await prisma.cardRecord.findUnique({ where: { id: "recruta-da-muralha" } });
+    expect(uploaded?.imagePath).toBe("uploads/recruta-da-muralha.png");
+    const after = await prisma.catalogVersion.findFirst({ orderBy: { version: "desc" } });
+    expect(after?.version).toBe((before?.version ?? 0) + 1);
+    const again = await seedCatalog(prisma);
+    expect(again.published).toBe(false);
+  });
+
   it("troca a imagem de uma carta existente e recusa USER", async () => {
     await seedCatalog(prisma);
     const email = process.env.ADMIN_EMAIL;
