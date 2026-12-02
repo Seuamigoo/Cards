@@ -25,13 +25,15 @@ import type { CardFilter } from "./shell/cardFilters";
 import { addCopy, deckSizeStatus, removeCopy } from "./shell/deckRules";
 import { renderCollectionGrid, renderDeckPlace, renderProfile, renderShopPlace, renderStarterPick } from "./shell/places";
 import { applyStarter, createExamplePlayerData, freshAccount, guestRecord } from "./shell/playerData";
+import { loadLocalProfile, localProfileStorage, newLocalProfile, saveLocalProfile, usernameProblem } from "./shell/localProfile";
+import type { LocalProfile } from "./shell/localProfile";
 import type { PlayerDataService, PlayerRecord } from "./shell/playerData";
 import { renderUpdateScreen, stubUpdateView } from "./updateScreen";
 import type { UpdateView } from "./updateScreen";
 import "./shell/shell.css";
 import "./style.css";
 
-type Screen = "update" | "gate" | "starter" | "menu" | "battle" | "deck" | "collection" | "shop" | "profile" | "login" | "register" | "admin" | "test-duel" | "online" | "bot";
+type Screen = "update" | "gate" | "starter" | "menu" | "battle" | "deck" | "collection" | "shop" | "profile" | "login" | "register" | "local-register" | "server" | "admin" | "test-duel" | "online" | "bot";
 
 /** Telas da área Admin. Somem assim que a sessão deixa de ser ADMIN. */
 const ADMIN_SCREENS: readonly Screen[] = ["admin", "test-duel"];
@@ -52,6 +54,11 @@ const updateView: UpdateView = stubUpdateView({
   preview: new URLSearchParams(window.location.search).get("atualizacao"),
 });
 let screen: Screen = updateView.phase === "current" ? INITIAL_SCREEN : "update";
+/** Perfil local em uso (criado neste aparelho, sem servidor). `null` com convidado ou conta do servidor. */
+let localProfile: LocalProfile | null = null;
+/** Perfil local salvo no aparelho, oferecido na tela de entrada. */
+let savedProfile: LocalProfile | null = null;
+const profileStorage = localProfileStorage();
 let guest = false;
 let offlinePlay = updateView.phase === "offline";
 let battleMode: GameMode = "classic";
@@ -69,6 +76,34 @@ let testSetup: TestDuelSetup = DEFAULT_TEST_DUEL;
 /** Pedido da partida de teste em curso. `null` no duelo normal. */
 let testDuel: TestDuelRequest | null = null;
 void refreshCatalog().catch(() => undefined).finally(draw);
+void loadLocalProfile(profileStorage).then((found) => {
+  savedProfile = found;
+  if (screen === "gate") {
+    draw();
+  }
+});
+
+/** Grava o perfil local (se houver um em uso) depois de qualquer mudança em `player`. */
+function persistLocal(): void {
+  if (localProfile === null) {
+    return;
+  }
+  localProfile = { ...localProfile, record: player };
+  savedProfile = localProfile;
+  void saveLocalProfile(profileStorage, localProfile);
+}
+
+function enterLocalProfile(profile: LocalProfile): void {
+  localProfile = profile;
+  savedProfile = profile;
+  guest = false;
+  session = null;
+  offlinePlay = false;
+  player = profile.record;
+  playerService = createExamplePlayerData(player);
+  screen = profile.record.starterChosen ? "menu" : "starter";
+  draw();
+}
 
 function draw(): void {
   app.replaceChildren();
@@ -88,6 +123,7 @@ function draw(): void {
           offlinePlay = true;
           guest = true;
           session = null;
+          localProfile = null;
           player = guestRecord();
           playerService = createExamplePlayerData(player);
           screen = "menu";
@@ -102,6 +138,7 @@ function draw(): void {
       app.append(renderStarterPick((starterId) => {
         void playerService.chooseStarter(starterId).then((record) => {
           player = record;
+          persistLocal();
           screen = "menu";
           draw();
         });
@@ -172,7 +209,7 @@ function draw(): void {
       })));
       return;
     case "profile":
-      app.append(pageWithWallet(renderProfile(player)));
+      app.append(pageWithWallet(renderProfile(player), localProfile?.username ?? null));
       return;
     case "menu":
       app.append(renderMenu());
@@ -185,6 +222,12 @@ function draw(): void {
       return;
     case "register":
       app.append(renderAuth("register"));
+      return;
+    case "local-register":
+      app.append(renderLocalRegister());
+      return;
+    case "server":
+      app.append(renderServerGate());
       return;
     case "admin":
       app.append(renderAdmin());
@@ -211,28 +254,107 @@ function renderGate(): HTMLElement {
   const title = document.createElement("h1");
   title.textContent = "Convergência";
   const intro = document.createElement("p");
-  intro.textContent = offlinePlay ? "Sem conexão. Entre como convidado para jogar J x IA." : "Escolha como entrar.";
+  intro.textContent = offlinePlay
+    ? "Sem conexão. Seu perfil local e o convidado funcionam sem internet."
+    : "Escolha como entrar. Perfil e convidado não precisam de servidor.";
   const nav = document.createElement("div");
   nav.className = "gate-nav";
   nav.setAttribute("aria-label", "Entrada");
+  if (savedProfile !== null) {
+    const profile = savedProfile;
+    nav.append(actionButton(`Continuar como ${profile.username}`, () => {
+      enterLocalProfile(profile);
+    }));
+  }
   nav.append(
-    offlinePlay ? disabledButton("Entrar") : actionButton("Entrar", () => {
-      screen = "login";
-      draw();
-    }),
-    offlinePlay ? disabledButton("Cadastrar") : actionButton("Cadastrar", () => {
-      screen = "register";
+    actionButton(savedProfile === null ? "Criar perfil" : "Criar outro perfil", () => {
+      screen = "local-register";
       draw();
     }),
     actionButton("Entrar como convidado", () => {
       guest = true;
       session = null;
+      localProfile = null;
       player = guestRecord();
       playerService = createExamplePlayerData(player);
       screen = "menu";
       draw();
     }),
+    offlinePlay ? disabledButton("Servidor (online e admin)") : actionButton("Servidor (online e admin)", () => {
+      screen = "server";
+      draw();
+    }),
+  );
+  main.append(title, intro, nav);
+  return main;
+}
+
+/** Criar perfil neste aparelho: só o nome. Nada de servidor, email ou senha. */
+function renderLocalRegister(): HTMLElement {
+  const main = document.createElement("main");
+  const title = document.createElement("h1");
+  title.textContent = "Criar perfil";
+  const intro = document.createElement("p");
+  intro.textContent = "O perfil fica salvo neste aparelho e não precisa de servidor nem de internet.";
+  const form = document.createElement("form");
+  form.className = "toolbar";
+  const name = field("text", "Nome do perfil");
+  name.input.autocomplete = "off";
+  name.input.maxLength = 20;
+  const message = document.createElement("p");
+  message.setAttribute("role", "alert");
+  const create = (): void => {
+    const problem = usernameProblem(name.input.value);
+    if (problem !== null) {
+      message.textContent = problem;
+      return;
+    }
+    const profile = newLocalProfile(name.input.value, new Date().toISOString());
+    void saveLocalProfile(profileStorage, profile);
+    enterLocalProfile(profile);
+  };
+  form.append(
+    name.label,
+    actionButton("Criar perfil", create),
+    actionButton("Voltar", () => {
+      screen = "gate";
+      draw();
+    }),
+    message,
+  );
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    create();
+  });
+  main.append(title, intro, form);
+  return main;
+}
+
+/** Só aqui aparece o servidor: jogar online e o login de admin. */
+function renderServerGate(): HTMLElement {
+  const main = document.createElement("main");
+  main.className = "gate";
+  const title = document.createElement("h1");
+  title.textContent = "Servidor";
+  const intro = document.createElement("p");
+  intro.textContent = "Só para jogar online e para o admin. Quem joga offline não precisa disto.";
+  const nav = document.createElement("div");
+  nav.className = "gate-nav";
+  nav.setAttribute("aria-label", "Servidor");
+  nav.append(
+    actionButton("Entrar no servidor", () => {
+      screen = "login";
+      draw();
+    }),
+    actionButton("Criar conta online", () => {
+      screen = "register";
+      draw();
+    }),
     renderServerSettings(),
+    actionButton("Voltar", () => {
+      screen = "gate";
+      draw();
+    }),
   );
   main.append(title, intro, nav);
   return main;
@@ -268,7 +390,7 @@ function renderMenu(): HTMLElement {
   const title = document.createElement("h1");
   title.textContent = "Convergência";
   const intro = document.createElement("p");
-  intro.textContent = guest ? "Convidado. Seus dados não são salvos." : "Escolha uma entrada.";
+  intro.textContent = guest ? "Convidado. Seus dados não são salvos." : localProfile !== null ? `Perfil ${localProfile.username}. Salvo neste aparelho.` : "Escolha uma entrada.";
   const nav = document.createElement("nav");
   nav.className = "menu-nav";
   nav.setAttribute("aria-label", "Menu principal");
@@ -279,6 +401,7 @@ function renderMenu(): HTMLElement {
   nav.append(actionButton("Sair", () => {
     guest = false;
     session = null;
+    localProfile = null;
     botMatch = null;
     testDuel = null;
     screen = "gate";
@@ -505,7 +628,7 @@ async function refreshCatalog(): Promise<void> {
 function renderAuth(mode: "login" | "register"): HTMLElement {
   const main = document.createElement("main");
   const title = document.createElement("h1");
-  title.textContent = mode === "login" ? "Entrar" : "Cadastrar";
+  title.textContent = mode === "login" ? "Entrar no servidor" : "Criar conta online";
   const form = document.createElement("form");
   form.className = "toolbar";
   const server = field("text", "Servidor");
@@ -525,7 +648,7 @@ function renderAuth(mode: "login" | "register"): HTMLElement {
       void submitAuth(mode, server.input.value, email.input.value, password.input.value, username.input.value, message);
     }),
     actionButton("Voltar", () => {
-      screen = "gate";
+      screen = "server";
       draw();
     }),
     message,
@@ -559,6 +682,7 @@ async function submitAuth(
     }
     guest = false;
     offlinePlay = false;
+    localProfile = null;
     player = freshAccount();
     playerService = createExamplePlayerData(player);
     screen = "starter";
@@ -573,6 +697,7 @@ async function submitAuth(
   session = result;
   guest = false;
   offlinePlay = false;
+  localProfile = null;
   player = applyStarter(freshAccount(), "vanguarda-do-reino");
   playerService = createExamplePlayerData(player);
   screen = "menu";
@@ -653,8 +778,8 @@ function activeDeckIds(): readonly string[] {
   return player.decks.find((deck) => deck.mode === battleMode)?.cardIds ?? [];
 }
 
-function currentAccess(): { readonly guest: boolean; readonly role: "USER" | "ADMIN" | null; readonly offline: boolean } {
-  return { guest, role: session?.role ?? null, offline: offlinePlay };
+function currentAccess(): { readonly guest: boolean; readonly role: "USER" | "ADMIN" | null; readonly offline: boolean; readonly local: boolean } {
+  return { guest, role: session?.role ?? null, offline: offlinePlay, local: localProfile !== null };
 }
 
 function isAdmin(): boolean {
@@ -697,6 +822,9 @@ function menuAccess(): MenuAccess {
   if (offlinePlay) {
     return "offline";
   }
+  if (localProfile !== null) {
+    return "account";
+  }
   if (guest || session === null) {
     return "guest";
   }
@@ -726,14 +854,21 @@ function changeDeck(direction: 1 | -1): void {
   void playerService.saveDecks(next, (cardId) => loaded.ok ? loaded.registry.get(cardId)?.rarity ?? null : null).then((saved) => {
     if (saved.ok) {
       player = saved.record;
+      persistLocal();
     }
     draw();
   });
 }
 
-function pageWithWallet(body: HTMLElement): HTMLElement {
+function pageWithWallet(body: HTMLElement, profileName: string | null = null): HTMLElement {
   const main = document.createElement("main");
   main.className = "hub";
+  if (profileName !== null) {
+    const who = document.createElement("p");
+    who.className = "profile-name";
+    who.textContent = `Perfil: ${profileName} (salvo neste aparelho)`;
+    main.append(who);
+  }
   if (player.economy) {
     main.append(walletBar());
   }

@@ -57,6 +57,8 @@ export interface MenuAccessInput {
   readonly role: SessionRole;
   /** Sem conexão: igual ao convidado, só que com o aviso de rede. */
   readonly offline?: boolean;
+  /** Perfil criado neste aparelho (sem servidor): libera deck, loja e perfil como numa conta. */
+  readonly local?: boolean;
 }
 
 export type AdminEntryId = "test-duel" | "card-creator";
@@ -80,7 +82,7 @@ export interface MenuEntry {
  */
 export function menuFor(access: MenuAccessInput): readonly MenuEntry[] {
   const offline = access.offline === true;
-  const legacy: MenuAccess = offline ? "offline" : access.guest || access.role === null ? "guest" : "account";
+  const legacy: MenuAccess = offline ? "offline" : access.local === true ? "account" : access.guest || access.role === null ? "guest" : "account";
   const player: MenuEntry[] = homeEntries(legacy).map((entry) => ({ ...entry, section: "player" }));
   if (!isAdminAccess(access)) {
     return player;
