@@ -40,6 +40,30 @@ export function cardArtFallbacks(src: string | undefined): readonly string[] {
   return chain;
 }
 
+/** Arte de uma carta pelo id (capas de caixa e deck), com a mesma cadeia de fallback. */
+export function renderArtById(cardId: string): HTMLImageElement {
+  const stub = { id: cardId, name: cardId, rarity: "comum", kind: "spell", image: { src: `assets/cards/${cardId}.webp` } } as Card;
+  return renderCardImage(stub);
+}
+
+/** Imagem da carta com a cadeia de fallback (arte final, placeholder gerado, genérico). */
+export function renderCardImage(card: Card): HTMLImageElement {
+  const image = document.createElement("img");
+  const sources = cardArtFallbacks(card.image?.src);
+  let attempt = 0;
+  image.addEventListener("error", () => {
+    attempt += 1;
+    const next = sources[attempt];
+    if (next !== undefined) {
+      image.src = next;
+    }
+  });
+  image.src = sources[0] ?? PLACEHOLDER_ART;
+  image.alt = "";
+  image.draggable = false;
+  return image;
+}
+
 export function renderCardFace(
   card: Card,
   band: NameBand,
@@ -63,20 +87,7 @@ export function renderCardFace(
 
   const art = document.createElement("div");
   art.className = "card-art";
-  const image = document.createElement("img");
-  const sources = cardArtFallbacks(card.image?.src);
-  let attempt = 0;
-  image.addEventListener("error", () => {
-    attempt += 1;
-    const next = sources[attempt];
-    if (next !== undefined) {
-      image.src = next;
-    }
-  });
-  image.src = sources[0] ?? PLACEHOLDER_ART;
-  image.alt = "";
-  image.draggable = false;
-  art.append(image);
+  art.append(renderCardImage(card));
 
   const name = document.createElement("div");
   name.className = "card-nameband";

@@ -26,7 +26,7 @@ export function playDrawFx(root: HTMLElement, counts: DrawCounts): void {
       return;
     }
     if (counts.you > 0) {
-      const targets = Array.from(root.querySelectorAll<HTMLElement>(".hand-dock .hand-card")).slice(-counts.you);
+      const targets = Array.from(root.querySelectorAll<HTMLElement>(".hand-fan .hand-card")).slice(-counts.you);
       fly(root.querySelector<HTMLElement>(".deck-stack.is-you .deck-cake"), targets, true);
     }
     if (counts.opponent > 0) {

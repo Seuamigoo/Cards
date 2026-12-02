@@ -1,4 +1,5 @@
 import { getLegalActions, opponentOf } from "../../../src/domain/index";
+import { drawPending } from "./draw";
 import type { Action, AttackTarget, BattlePosition, BoardState, GameMode, Phase, PlayerIndex } from "../../../src/domain/index";
 
 export interface DuelSelection {
@@ -15,6 +16,8 @@ export type DuelDialog =
   | { readonly type: "materials"; readonly player: PlayerIndex; readonly zoneIndex: number };
 
 export interface DuelViewState {
+  /** O jogador fechou o painel de zoom da seleção atual. Qualquer nova ação reabre. */
+  readonly zoomClosed?: boolean;
   readonly selection: DuelSelection;
   readonly dialog: DuelDialog;
 }
@@ -71,7 +74,11 @@ export type DuelInput =
   | { readonly type: "limbo"; readonly player: PlayerIndex }
   | { readonly type: "graveyard"; readonly player: PlayerIndex }
   | { readonly type: "materials"; readonly player: PlayerIndex; readonly zoneIndex: number }
-  | { readonly type: "close-dialog" };
+  | { readonly type: "close-dialog" }
+  /** Clique na pilha do deck na fase de compra. */
+  | { readonly type: "draw-deck" }
+  /** Fecha o painel de zoom da carta (X ou Esc). */
+  | { readonly type: "close-zoom" };
 
 export function emptySelection(): DuelSelection {
   return { handIndex: null, tributes: [], materials: [], zoneIndex: null };
@@ -124,6 +131,13 @@ export function applyDuelInput(
   switch (input.type) {
     case "close-dialog":
       return { view: { selection: view.selection, dialog: { type: "none" } }, action: null };
+    case "close-zoom":
+      return { view: { selection: view.selection, dialog: view.dialog, zoomClosed: true }, action: null };
+    case "draw-deck": {
+      // A compra é a ação legal do motor que fecha a fase de compra: avançar para a Main 1.
+      const advance = actions.find((action) => action.type === "advancePhase") ?? null;
+      return { view, action: drawPending(state, viewer) ? advance : null };
+    }
     case "limbo":
       return { view: { selection: view.selection, dialog: { type: "limbo", player: input.player } }, action: null };
     case "graveyard":
@@ -131,7 +145,7 @@ export function applyDuelInput(
     case "drop-monster":
       return onOwnMonster(selectHand(view, input.handIndex), duelOffers(state, viewer, selectHand(view, input.handIndex).selection), input.zoneIndex);
     case "drop-spell":
-      return dispatchOrKeep(selectHand(view, input.handIndex), setOnSpell(legal(state, viewer), selectHand(view, input.handIndex).selection, input.zoneIndex));
+      return onSpellSlot(selectHand(view, input.handIndex), legal(state, viewer), input.zoneIndex);
     case "drop-tower":
       return dispatchOrKeep(selectHand(view, input.handIndex), playTower(legal(state, viewer), selectHand(view, input.handIndex).selection));
     case "drop-biome":
@@ -148,7 +162,7 @@ export function applyDuelInput(
     case "opponent-monster":
       return dispatchOrKeep(view, attackOnMonster(actions, view.selection, input.zoneIndex));
     case "spell":
-      return dispatchOrKeep(view, setOnSpell(actions, view.selection, input.zoneIndex));
+      return onSpellSlot(view, actions, input.zoneIndex);
     case "tower":
       return dispatchOrKeep(view, playTower(actions, view.selection));
     case "biome":
@@ -212,11 +226,15 @@ export function actionKey(action: Action): string {
     case "advancePhase":
       return "advance";
     case "summonMonster":
-      return `summon:${action.handIndex}:${action.zoneIndex}:${action.position}:${listKey(action.tributeZoneIndexes)}:${action.effectTargetZoneIndex ?? "-"}`;
+      return `summon:${action.handIndex}:${action.zoneIndex}:${action.position}:${listKey(action.tributeZoneIndexes)}:${action.effectTargetZoneIndex ?? "-"}${action.faceDown === true ? ":down" : ""}`;
     case "fuseBrasa":
       return `fuse:${action.handIndex}:${action.zoneIndex}:${action.position}:${listKey(action.materialZoneIndexes)}`;
     case "changePosition":
       return `position:${action.zoneIndex}`;
+    case "flipMonster":
+      return `flip:${action.zoneIndex}`;
+    case "playSpell":
+      return `play-spell:${action.handIndex}:${action.zoneIndex}`;
     case "setSpellTrap":
       return `set:${action.handIndex}:${action.zoneIndex}`;
     case "activateSpellTrap":
@@ -349,13 +367,23 @@ function attackTarget(actions: readonly Action[], selection: DuelSelection, targ
   ) ?? null;
 }
 
-function setOnSpell(actions: readonly Action[], selection: DuelSelection, zoneIndex: number): Action | null {
-  if (selection.handIndex === null) {
-    return null;
+/** Magia da mão num slot: com mais de uma jogada (ativar ou baixar) abre a escolha; senão joga direto. */
+function onSpellSlot(
+  view: DuelViewState,
+  actions: readonly Action[],
+  zoneIndex: number,
+): { readonly view: DuelViewState; readonly action: Action | null } {
+  const handIndex = view.selection.handIndex;
+  if (handIndex === null) {
+    return { view, action: null };
   }
-  return actions.find((action) =>
-    action.type === "setSpellTrap" && action.handIndex === selection.handIndex && action.zoneIndex === zoneIndex,
-  ) ?? null;
+  const options = actions.filter((action) =>
+    (action.type === "playSpell" || action.type === "setSpellTrap") && action.handIndex === handIndex && action.zoneIndex === zoneIndex,
+  );
+  if (options.length > 1) {
+    return { view: { selection: { ...view.selection, zoneIndex }, dialog: view.dialog }, action: null };
+  }
+  return dispatchOrKeep(view, options[0] ?? null);
 }
 
 function playTower(actions: readonly Action[], selection: DuelSelection): Action | null {
@@ -451,11 +479,11 @@ function opponentMonsterCue(
   if (!occupied || slot === null || slot === undefined) {
     return { zoneIndex, role: "idle", label: `Slot de monstro ${zoneIndex + 1} vazio`, pressed: false };
   }
-  const position = slot.position === "attack" ? "ataque" : "defesa";
+  const position = slot.faceDown === true ? "virado para baixo" : slot.position === "attack" ? "em ataque" : "em defesa";
   return {
     zoneIndex,
     role: "idle",
-    label: `Slot ${zoneIndex + 1} do oponente, ${slot.card.name}, em ${position}`,
+    label: slot.faceDown === true ? `Slot ${zoneIndex + 1} do oponente, monstro ${position}` : `Slot ${zoneIndex + 1} do oponente, ${slot.card.name}, ${position}`,
     pressed: false,
   };
 }
@@ -567,6 +595,15 @@ function pendingActions(
     }
     pending.push({ id: actionKey(action), label: summonLabel(state, viewer, action), action });
   }
+  if (selection.handIndex !== null && selection.zoneIndex !== null) {
+    // Magia: ao escolher o slot, o jogador decide entre ativar na hora e baixar virada.
+    for (const action of actions) {
+      if ((action.type === "playSpell" || action.type === "setSpellTrap")
+        && action.handIndex === selection.handIndex && action.zoneIndex === selection.zoneIndex) {
+        pending.push({ id: actionKey(action), label: action.type === "playSpell" ? "Ativar" : "Baixar virada", action });
+      }
+    }
+  }
   for (const action of actions) {
     if (action.type !== "fuseBrasa" || !materialsReady || selection.handIndex === null || selection.zoneIndex === null) {
       continue;
@@ -583,6 +620,9 @@ function pendingActions(
     for (const action of actions) {
       if (action.type === "changePosition" && action.zoneIndex === selection.zoneIndex) {
         pending.push({ id: actionKey(action), label: positionLabel(state, viewer, action.zoneIndex), action });
+      }
+      if (action.type === "flipMonster" && action.zoneIndex === selection.zoneIndex) {
+        pending.push({ id: actionKey(action), label: `Virar para cima o slot ${action.zoneIndex + 1}`, action });
       }
       if (action.type === "activate" && action.zoneIndex === selection.zoneIndex) {
         const name = state.players[viewer].monsterZone[action.zoneIndex]?.card.name ?? "monstro";
@@ -608,7 +648,7 @@ function summonLabel(
   viewer: PlayerIndex,
   action: Extract<Action, { type: "summonMonster" }>,
 ): string {
-  const stance = stanceLabel(action.position);
+  const stance = action.faceDown === true ? "Virado para baixo" : stanceLabel(action.position);
   if (action.effectTargetZoneIndex === undefined) {
     return stance;
   }
@@ -656,7 +696,7 @@ function attackLabel(state: BoardState, foe: PlayerIndex, action: Extract<Action
   switch (action.target.kind) {
     case "monster": {
       const slot = state.players[foe].monsterZone[action.target.zoneIndex];
-      const name = slot?.card.name ?? "monstro";
+      const name = slot?.faceDown === true ? "virado para baixo" : (slot?.card.name ?? "monstro");
       return `Atacar o slot ${action.target.zoneIndex + 1} (${name})`;
     }
     case "tower":
@@ -696,6 +736,9 @@ function hintFor(
   }
   if (state.activePlayerIndex !== viewer) {
     return "Vez do oponente.";
+  }
+  if (drawPending(state, viewer)) {
+    return "Fase de compra: clique no seu deck para comprar a carta.";
   }
   if (selection.handIndex !== null) {
     if (fuseCount > 0) {
@@ -742,6 +785,7 @@ function canSelectMonster(actions: readonly Action[], zoneIndex: number): boolea
   return actions.some((action) =>
     (action.type === "attack" && action.attackerZoneIndex === zoneIndex)
     || (action.type === "changePosition" && action.zoneIndex === zoneIndex)
+    || (action.type === "flipMonster" && action.zoneIndex === zoneIndex)
     || (action.type === "activate" && action.zoneIndex === zoneIndex),
   );
 }
