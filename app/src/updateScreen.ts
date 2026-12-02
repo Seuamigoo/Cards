@@ -1,3 +1,4 @@
+/// <reference lib="dom" />
 export type UpdateView =
   | { readonly phase: "checking" }
   | { readonly phase: "mandatory"; readonly progress: number }

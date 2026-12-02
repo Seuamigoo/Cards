@@ -67,6 +67,7 @@ model CardRecord {
   effects   String?
   race      String?
   cardClass String?  @map("class")
+  flavor    String?
   imagePath String?
   status    String   @default("draft")
   createdAt DateTime @default(now())

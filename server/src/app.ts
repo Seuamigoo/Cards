@@ -9,6 +9,8 @@ import type { Prisma } from "@prisma/client";
 import Fastify from "fastify";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
+import { cardShapeIssues, forbiddenStats } from "./cardShape";
+import type { ShapeIssue } from "./cardShape";
 import { catalogDocument, validateCatalog } from "./catalogDocument";
 import { readEnv } from "./env";
 import type { ServerEnv } from "./env";
@@ -49,6 +51,9 @@ const cardBody = z.object({
   race: z.string().min(1).optional(),
   class: z.string().min(1).optional(),
   status: z.enum(["draft", "published"]).optional(),
+  /** O criador só manda o texto. O servidor grava sempre `implemented: false`; quem marca é o motor. */
+  effects: z.array(z.object({ text: z.string().trim().min(1).max(500) })).max(10).optional(),
+  flavor: z.string().max(200).optional(),
 });
 
 const profileBody = z.object({
@@ -231,7 +236,11 @@ export async function buildApp(options: BuildOptions = {}) {
     }
     const body = cardBody.safeParse(request.body);
     if (!body.success) {
-      return reply.code(400).send({ error: "Carta inválida." });
+      return sendCardIssues(reply, zodIssues(body.error));
+    }
+    const shape = cardShapeIssues(body.data);
+    if (shape.length > 0) {
+      return sendCardIssues(reply, shape);
     }
     const created = await prisma.cardRecord.create({
       data: {
@@ -249,13 +258,42 @@ export async function buildApp(options: BuildOptions = {}) {
     const id = (request.params as { id: string }).id;
     const body = cardBody.partial().safeParse(request.body);
     if (!body.success) {
-      return reply.code(400).send({ error: "Carta inválida." });
+      return sendCardIssues(reply, zodIssues(body.error));
     }
-    try {
-      return await prisma.cardRecord.update({ where: { id }, data: cardPatch(body.data) });
-    } catch {
+    const current = await prisma.cardRecord.findUnique({ where: { id } });
+    if (current === null) {
       return reply.code(404).send({ error: "Carta não encontrada." });
     }
+    const kind = body.data.kind ?? (isKind(current.kind) ? current.kind : null);
+    if (kind === null) {
+      return sendCardIssues(reply, [{ field: "kind", message: "Tipo de carta inválido." }]);
+    }
+    // Stats proibidos pro tipo que ficaram gravados de antes são limpos; se vierem no pedido, é erro.
+    const forbidden = forbiddenStats(kind);
+    const merged = (field: "level" | "atk" | "def"): number | null =>
+      body.data[field] ?? (forbidden.includes(field) ? null : current[field]);
+    const shape = cardShapeIssues({ kind, level: merged("level"), atk: merged("atk"), def: merged("def") });
+    if (shape.length > 0) {
+      return sendCardIssues(reply, shape);
+    }
+    const data = cardPatch(body.data);
+    if (body.data.effects !== undefined) {
+      data.effects = storedEffects(body.data.effects, current.effects);
+    }
+    for (const field of forbidden) {
+      data[field] = null;
+    }
+    if (kind !== current.kind) {
+      // Ao trocar o tipo, some o que o novo tipo não usa (Classe só em monstro; Raça em monstro e Torre).
+      if (kind !== "monster") {
+        data.cardClass = null;
+        data.tags = null;
+      }
+      if (kind !== "monster" && kind !== "tower") {
+        data.race = null;
+      }
+    }
+    return prisma.cardRecord.update({ where: { id }, data });
   });
 
   app.delete("/admin/cards/:id", async (request, reply) => {
@@ -334,7 +372,45 @@ function optionalCardFields(input: z.infer<typeof cardBody>): Prisma.CardRecordC
     ...(input.keywords !== undefined ? { keywords: JSON.stringify(input.keywords) } : {}),
     ...(input.race !== undefined ? { race: input.race } : {}),
     ...(input.class !== undefined ? { cardClass: input.class } : {}),
+    ...(input.effects !== undefined ? { effects: storedEffects(input.effects) } : {}),
+    ...(input.flavor !== undefined && input.flavor.trim().length > 0 ? { flavor: input.flavor.trim() } : {}),
   };
+}
+
+/**
+ * Efeito do criador sempre nasce não implementado. Quem marca `implemented: true` é o motor:
+ * ao editar uma carta, um efeito com o mesmo texto de antes mantém a marca que já tinha.
+ */
+function storedEffects(effects: readonly { readonly text: string }[], previous: string | null = null): string {
+  const kept = new Set<string>();
+  try {
+    const parsed: unknown = previous === null ? [] : JSON.parse(previous);
+    for (const effect of Array.isArray(parsed) ? parsed : []) {
+      const record = effect as { text?: unknown; implemented?: unknown };
+      if (typeof record.text === "string" && record.implemented === true) {
+        kept.add(record.text);
+      }
+    }
+  } catch {
+    // efeitos antigos ilegíveis: tudo volta como não implementado
+  }
+  return JSON.stringify(effects.map((effect) => ({ text: effect.text, implemented: kept.has(effect.text) })));
+}
+
+function isKind(value: string): value is (typeof kinds)[number] {
+  return (kinds as readonly string[]).includes(value);
+}
+
+function zodIssues(error: z.ZodError): ShapeIssue[] {
+  return error.issues.map((issue) => ({
+    field: issue.path.length > 0 ? String(issue.path[0]) : "card",
+    message: issue.message,
+  }));
+}
+
+/** Erro de carta com o campo que falhou, pra o app mostrar embaixo do campo certo. */
+function sendCardIssues(reply: FastifyReply, issues: readonly ShapeIssue[]): FastifyReply {
+  return reply.code(400).send({ error: "Carta inválida.", field: issues[0]?.field ?? "card", issues });
 }
 
 function cardPatch(input: {
@@ -350,6 +426,8 @@ function cardPatch(input: {
   readonly race?: string | undefined;
   readonly class?: string | undefined;
   readonly status?: "draft" | "published" | undefined;
+  readonly effects?: readonly { readonly text: string }[] | undefined;
+  readonly flavor?: string | undefined;
 }): Prisma.CardRecordUpdateInput {
   const data: Prisma.CardRecordUpdateInput = {};
   if (input.name !== undefined) {
@@ -387,6 +465,12 @@ function cardPatch(input: {
   }
   if (input.status !== undefined) {
     data.status = input.status;
+  }
+  if (input.effects !== undefined) {
+    data.effects = storedEffects(input.effects);
+  }
+  if (input.flavor !== undefined) {
+    data.flavor = input.flavor.trim().length > 0 ? input.flavor.trim() : null;
   }
   return data;
 }

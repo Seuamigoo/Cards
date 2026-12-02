@@ -24,6 +24,8 @@ export interface ShopBox {
 export interface ReadyDeckOffer {
   readonly deckId: string;
   readonly name: string;
+  readonly description: string;
+  readonly coverCardId: string;
   readonly crystalPrice: number;
   readonly cards: readonly { readonly cardId: string; readonly count: number }[];
 }
@@ -52,67 +54,79 @@ export interface ShopShowcase {
   readonly listings: readonly MarketListing[];
 }
 
-export function exampleShowcase(): ShopShowcase {
+const FIXED_BOXES: readonly ShopBox[] = [
+  {
+    id: "caixa-despertar",
+    name: "Caixa do Despertar",
+    crystalPrice: BOX_CRYSTAL_PRICE,
+    draws: BOX_DRAW_COUNT,
+    cardIds: [
+      "recruta-da-muralha",
+      "arqueira-da-torre-norte",
+      "escudeiro-juramentado",
+      "filhote-de-brasa",
+      "esqueleto-guardiao",
+      "carnical-faminto",
+      "diabrete-zombeteiro",
+      "pocao-de-campanha",
+      "lamina-sem-brasao",
+      "cleriga-da-aurora",
+      "mago-da-corte",
+      "planicie-dourada",
+      "pantano-das-lapides",
+      "estratagema",
+      "cidadela-do-rei",
+      "capita-lyra-valmont",
+      "serpe-das-cinzas",
+      "chamado-do-limbo",
+      "paladino-do-estandarte",
+      "draconato-kaelthar",
+      "rei-aldren",
+    ],
+  },
+  {
+    id: "caixa-fronteiras",
+    name: "Caixa das Fronteiras",
+    crystalPrice: BOX_CRYSTAL_PRICE,
+    draws: BOX_DRAW_COUNT,
+    cardIds: [
+      "batedora-da-folhagem",
+      "sentinela-do-bosque",
+      "mineiro-da-forja-funda",
+      "lobo-da-estepe",
+      "larva-operaria",
+      "lamina-do-crepusculo",
+      "oraculo-das-copas",
+      "escudo-de-bigorna",
+      "sacerdote-das-runas",
+      "arvore-sentinela",
+      "fortaleza-da-montanha",
+      "arqueira-mor-sylwen",
+      "rei-ferreiro-thorvak",
+      "leviatan-faminto",
+      "rainha-ossuaria-morgala",
+    ],
+  },
+];
+
+export function exampleShowcase(allCardIds: readonly string[] = []): ShopShowcase {
+  const listed = new Set(FIXED_BOXES.flatMap((box) => box.cardIds));
+  const rest = allCardIds.filter((id) => !listed.has(id));
+  const catalogBox: readonly ShopBox[] = rest.length === 0
+    ? []
+    : [{ id: "caixa-convergencia", name: "Caixa Convergência", crystalPrice: BOX_CRYSTAL_PRICE, draws: BOX_DRAW_COUNT, cardIds: rest }];
   return {
     example: true,
     notice: EXAMPLE_NOTICE,
     boxes: [
-      {
-        id: "caixa-despertar",
-        name: "Caixa do Despertar",
-        crystalPrice: BOX_CRYSTAL_PRICE,
-        draws: BOX_DRAW_COUNT,
-        cardIds: [
-          "recruta-da-muralha",
-          "arqueira-da-torre-norte",
-          "escudeiro-juramentado",
-          "filhote-de-brasa",
-          "esqueleto-guardiao",
-          "carnical-faminto",
-          "diabrete-zombeteiro",
-          "pocao-de-campanha",
-          "lamina-sem-brasao",
-          "cleriga-da-aurora",
-          "mago-da-corte",
-          "planicie-dourada",
-          "pantano-das-lapides",
-          "estratagema",
-          "cidadela-do-rei",
-          "capita-lyra-valmont",
-          "serpe-das-cinzas",
-          "chamado-do-limbo",
-          "paladino-do-estandarte",
-          "draconato-kaelthar",
-          "rei-aldren",
-        ],
-      },
-      {
-        id: "caixa-fronteiras",
-        name: "Caixa das Fronteiras",
-        crystalPrice: BOX_CRYSTAL_PRICE,
-        draws: BOX_DRAW_COUNT,
-        cardIds: [
-          "batedora-da-folhagem",
-          "sentinela-do-bosque",
-          "mineiro-da-forja-funda",
-          "lobo-da-estepe",
-          "larva-operaria",
-          "lamina-do-crepusculo",
-          "oraculo-das-copas",
-          "escudo-de-bigorna",
-          "sacerdote-das-runas",
-          "arvore-sentinela",
-          "fortaleza-da-montanha",
-          "arqueira-mor-sylwen",
-          "rei-ferreiro-thorvak",
-          "leviatan-faminto",
-          "rainha-ossuaria-morgala",
-        ],
-      },
+      ...FIXED_BOXES,
+      ...catalogBox,
     ],
     readyDecks: STARTER_DECKS.map((deck) => ({
       deckId: deck.id,
       name: deck.name,
+      description: deck.description,
+      coverCardId: deck.coverCardId,
       crystalPrice: READY_DECK_CRYSTAL_PRICE,
       cards: deck.counts
         .filter((entry) => entry.classic > 0)

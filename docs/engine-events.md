@@ -53,7 +53,7 @@ No turno 1, quem começa não compra ao sair da Draw Phase e não entra na Battl
 - Ataque: `attack:declared`, dano no alvo, dano no jogador quando a Torre segura o golpe ou o monstro perde HP, `monster:destroyed` (defensor, depois atacante), `card:sent` ao Limbo, `materials:released` e `card:sent` dos materiais, `tower:destroyed` e `card:sent` da Torre se o ATK superar a DEF, `game:over`.
 - Torre: se substitui outra, `tower:destroyed` e `card:sent`; depois `tower:summoned` e `effect:activated` `aura`.
 - Bioma: se substitui outro, `biome:left` e `card:sent`; depois `biome:played`.
-- Fusão do Dragão Brasa: `monster:summoned`, depois `monster:fused`. Os Filhotes não são destruídos nem enviados. Quando o Dragão sai: `monster:destroyed`, `card:sent` do Dragão ao Limbo, `materials:released`, `card:sent` de cada material.
+- Fusão do Dragão Brasa: `monster:summoned`, depois `monster:fused`. Os Filhotes não são destruídos nem enviados. Quando o Dragão sai (opção B): `monster:destroyed`, `card:sent` do Dragão ao Limbo, `materials:released` e `card:sent` só dos materiais que foram ao Limbo. 1 Filhote volta em Defesa pra zona que o Dragão deixou, sem evento de invocação (não conta como invocação); se a zona vai ser ocupada (tributo na mesma zona), ele também vai ao Limbo.
 - Fase: `phase:changed`, `card:sent` do descarte de mão ao Limbo, `turn:started`, `card:drawn`, `game:over` por deck vazio.
 
 Tributo não emite `monster:destroyed`. Monstro destruído, tributo, magia ativada e Torre destruída vão ao Limbo.

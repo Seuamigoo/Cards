@@ -1,37 +1,54 @@
 import catalogFile from "../../catalog/cards.json";
 import { chooseAction } from "../../src/ai/bot";
-import type { BotLevel } from "../../src/ai/bot";
+import type { BotBrain, BotLevel } from "../../src/ai/bot";
+import { isLadderUnlocked, ladderBot, ladderDeckIds, ladderSkill, nextLadderLevel } from "../../src/ai/ladder";
 import { buildDeck, starterCardIds } from "../../src/catalog/index";
 import { GameMatch, createSeededRng } from "../../src/domain/index";
 import type { GameMode } from "../../src/domain/index";
-import { adminCards, apiUrl, loginAccount, publishCatalog, registerAccount, saveCard, uploadCardImage } from "./api";
+import { renderCardEditor, resetCardEditor } from "./admin/cardEditor";
+import { apiUrl, loginAccount, registerAccount } from "./api";
 import { probeServer, rememberServer, serverFieldValue, readStoredServer } from "./serverUrl";
-import type { AdminCard, Session } from "./api";
+import type { Session } from "./api";
 import { CardRegistry, CatalogCache } from "../../src/catalog/index";
 import type { CardRegistryResult } from "../../src/catalog/index";
 import { MemoryStorageAdapter } from "../../src/persistence/index";
 import { catalogEffectText } from "./board/catalogText";
 import { applyDuelInput, initialDuelView } from "./board/duel";
 import type { DuelInput, DuelViewState } from "./board/duel";
+import { resetDrawTracking } from "./board/draw";
+import { resetFieldTracking } from "./board/fieldDiff";
 import { watchDuel } from "./board/fx";
 import type { BoardFx } from "./board/fx";
 import { brasaShowcase } from "./board/showcase";
 import { renderDuel } from "./board/view";
-import { INITIAL_SCREEN, aiDuelRequest, homeEntries, pvpHint, showDragonTable } from "./home";
-import type { MenuAccess } from "./home";
+import { ADMIN_SECTION_LABEL, DEFAULT_TEST_DUEL, INITIAL_SCREEN, TEST_DUEL_DECKS, accessTokenExpired, aiDuelRequest, menuFor, pvpHint, showDragonTable, testDuelRequest } from "./home";
+import type { MenuAccess, MenuEntry, MenuEntryId, TestDuelRequest, TestDuelSetup } from "./home";
 import { EMPTY_CARD_FILTER } from "./shell/cardFilters";
 import type { CardFilter } from "./shell/cardFilters";
-import { addCopy, deckSizeStatus, removeCopy } from "./shell/deckRules";
-import { renderCollectionGrid, renderDeckPlace, renderProfile, renderShopPlace, renderStarterPick } from "./shell/places";
-import { applyStarter, createExamplePlayerData, freshAccount, guestRecord } from "./shell/playerData";
+import { deckSizeStatus } from "./shell/deckRules";
+import { modeButton, renderCollectionGrid, renderDeckPlace, renderProfile, renderShopPlace, renderStarterPick } from "./shell/places";
+import { renderArtById } from "./board/face";
+import { renderLadderPlace, renderLadderResult } from "./shell/ladderPlace";
+import { applyLadderWin, applyStarter, forgeCard, createExamplePlayerData, editDeck, freshAccount, guestRecord } from "./shell/playerData";
+import type { LadderOutcome } from "./shell/playerData";
+import type { ShopTab } from "./shell/places";
+import { loadLocalProfile, localProfileStorage, newLocalProfile, saveLocalProfile, usernameProblem } from "./shell/localProfile";
+import type { LocalProfile } from "./shell/localProfile";
 import type { PlayerDataService, PlayerRecord } from "./shell/playerData";
 import { renderUpdateScreen, stubUpdateView } from "./updateScreen";
 import type { UpdateView } from "./updateScreen";
+import "@fontsource/cinzel/latin-400.css";
+import "@fontsource/cinzel/latin-700.css";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-600.css";
+import "./theme.css";
 import "./shell/shell.css";
 import "./style.css";
 
-type Screen = "update" | "gate" | "starter" | "menu" | "battle" | "deck" | "collection" | "shop" | "profile" | "login" | "register" | "admin" | "online" | "bot";
-type ShopTab = "caixas" | "decks" | "vendedor" | "mercado";
+type Screen = "update" | "gate" | "starter" | "menu" | "battle" | "deck" | "collection" | "shop" | "profile" | "login" | "register" | "local-register" | "server" | "admin" | "test-duel" | "online" | "bot" | "ladder";
+
+/** Telas da área Admin. Somem assim que a sessão deixa de ser ADMIN. */
+const ADMIN_SCREENS: readonly Screen[] = ["admin", "test-duel"];
 
 let loaded: CardRegistryResult = CardRegistry.fromJSON(JSON.stringify(catalogFile));
 let session: Session | null = null;
@@ -48,6 +65,11 @@ const updateView: UpdateView = stubUpdateView({
   preview: new URLSearchParams(window.location.search).get("atualizacao"),
 });
 let screen: Screen = updateView.phase === "current" ? INITIAL_SCREEN : "update";
+/** Perfil local em uso (criado neste aparelho, sem servidor). `null` com convidado ou conta do servidor. */
+let localProfile: LocalProfile | null = null;
+/** Perfil local salvo no aparelho, oferecido na tela de entrada. */
+let savedProfile: LocalProfile | null = null;
+const profileStorage = localProfileStorage();
 let guest = false;
 let offlinePlay = updateView.phase === "offline";
 let battleMode: GameMode = "classic";
@@ -57,14 +79,55 @@ let guestStarter = "vanguarda-do-reino";
 let player: PlayerRecord = guestRecord();
 let playerService: PlayerDataService = createExamplePlayerData(player);
 let cardFilter: CardFilter = EMPTY_CARD_FILTER;
+/** Coleção: mostra o catálogo inteiro em vez de só as cartas do jogador. */
+let collectionShowAll = false;
+/** Motivo da última recusa ao adicionar ou remover carta do deck. */
+let deckNote: string | null = null;
 let selectedCardId: string | null = null;
 let shopTab: ShopTab = "caixas";
 let openBoxId: string | null = null;
 let reveal: readonly string[] = [];
+let forgeCardId: string | null = null;
+let forgeNote: string | null = null;
+let testSetup: TestDuelSetup = DEFAULT_TEST_DUEL;
+/** Pedido da partida de teste em curso. `null` no duelo normal. */
+let testDuel: TestDuelRequest | null = null;
 void refreshCatalog().catch(() => undefined).finally(draw);
+void loadLocalProfile(profileStorage).then((found) => {
+  savedProfile = found;
+  if (screen === "gate") {
+    draw();
+  }
+});
+
+/** Grava o perfil local (se houver um em uso) depois de qualquer mudança em `player`. */
+function persistLocal(): void {
+  if (localProfile === null) {
+    return;
+  }
+  localProfile = { ...localProfile, record: player };
+  savedProfile = localProfile;
+  void saveLocalProfile(profileStorage, localProfile);
+}
+
+function enterLocalProfile(profile: LocalProfile): void {
+  localProfile = profile;
+  savedProfile = profile;
+  guest = false;
+  session = null;
+  offlinePlay = false;
+  player = profile.record;
+  playerService = createExamplePlayerData(player);
+  screen = profile.record.starterChosen ? "menu" : "starter";
+  draw();
+}
 
 function draw(): void {
   app.replaceChildren();
+  enforceAdminAccess();
+  if (isAdmin()) {
+    app.append(adminBadge());
+  }
   switch (screen) {
     case "update":
       app.append(renderUpdateScreen(updateView, {
@@ -77,6 +140,7 @@ function draw(): void {
           offlinePlay = true;
           guest = true;
           session = null;
+          localProfile = null;
           player = guestRecord();
           playerService = createExamplePlayerData(player);
           screen = "menu";
@@ -91,13 +155,14 @@ function draw(): void {
       app.append(renderStarterPick((starterId) => {
         void playerService.chooseStarter(starterId).then((record) => {
           player = record;
+          persistLocal();
           screen = "menu";
           draw();
         });
       }));
       return;
-    case "deck":
-      app.append(pageWithWallet(renderDeckPlace({
+    case "deck": {
+      const deckPage = renderDeckPlace({
         record: player,
         cards: catalogRegistry(),
         texts: effectText,
@@ -118,8 +183,17 @@ function draw(): void {
         },
         onAdd: () => changeDeck(1),
         onRemove: () => changeDeck(-1),
-      })));
+      });
+      if (deckNote !== null) {
+        const note = document.createElement("p");
+        note.className = "deck-note";
+        note.setAttribute("role", "alert");
+        note.textContent = deckNote;
+        deckPage.prepend(note);
+      }
+      app.append(pageWithWallet(deckPage));
       return;
+    }
     case "collection":
       app.append(pageWithWallet(renderCollectionGrid({
         record: player,
@@ -127,6 +201,11 @@ function draw(): void {
         texts: effectText,
         filter: cardFilter,
         selectedId: selectedCardId,
+        showAll: collectionShowAll,
+        onShowAll: (value) => {
+          collectionShowAll = value;
+          draw();
+        },
         onFilter: (filter) => {
           cardFilter = filter;
           draw();
@@ -145,7 +224,20 @@ function draw(): void {
         onTab: (tab) => {
           shopTab = tab;
           reveal = [];
+          forgeNote = null;
           draw();
+        },
+        forge: {
+          essence: player.essence,
+          enabled: player.economy,
+          cardId: forgeCardId,
+          note: forgeNote,
+          onPick: (cardId) => {
+            forgeCardId = cardId;
+            forgeNote = null;
+            draw();
+          },
+          onForge: forgeSelected,
         },
         openBoxId,
         onOpenBox: (id) => {
@@ -161,7 +253,7 @@ function draw(): void {
       })));
       return;
     case "profile":
-      app.append(pageWithWallet(renderProfile(player)));
+      app.append(pageWithWallet(renderProfile(player), localProfile?.username ?? null));
       return;
     case "menu":
       app.append(renderMenu());
@@ -169,19 +261,26 @@ function draw(): void {
     case "battle":
       app.append(renderBattle());
       return;
+    case "ladder":
+      app.append(renderLadder());
+      return;
     case "login":
       app.append(renderAuth("login"));
       return;
     case "register":
       app.append(renderAuth("register"));
       return;
+    case "local-register":
+      app.append(renderLocalRegister());
+      return;
+    case "server":
+      app.append(renderServerGate());
+      return;
     case "admin":
-      if (session?.role !== "ADMIN") {
-        screen = "menu";
-        app.append(renderMenu());
-        return;
-      }
       app.append(renderAdmin());
+      return;
+    case "test-duel":
+      app.append(renderTestDuel());
       return;
     case "online":
       app.append(renderOnline());
@@ -202,28 +301,107 @@ function renderGate(): HTMLElement {
   const title = document.createElement("h1");
   title.textContent = "Convergência";
   const intro = document.createElement("p");
-  intro.textContent = offlinePlay ? "Sem conexão. Entre como convidado para jogar J x IA." : "Escolha como entrar.";
+  intro.textContent = offlinePlay
+    ? "Sem conexão. Seu perfil local e o convidado funcionam sem internet."
+    : "Escolha como entrar. Perfil e convidado não precisam de servidor.";
   const nav = document.createElement("div");
   nav.className = "gate-nav";
   nav.setAttribute("aria-label", "Entrada");
+  if (savedProfile !== null) {
+    const profile = savedProfile;
+    nav.append(actionButton(`Continuar como ${profile.username}`, () => {
+      enterLocalProfile(profile);
+    }));
+  }
   nav.append(
-    offlinePlay ? disabledButton("Entrar") : actionButton("Entrar", () => {
-      screen = "login";
-      draw();
-    }),
-    offlinePlay ? disabledButton("Cadastrar") : actionButton("Cadastrar", () => {
-      screen = "register";
+    actionButton(savedProfile === null ? "Criar perfil" : "Criar outro perfil", () => {
+      screen = "local-register";
       draw();
     }),
     actionButton("Entrar como convidado", () => {
       guest = true;
       session = null;
+      localProfile = null;
       player = guestRecord();
       playerService = createExamplePlayerData(player);
       screen = "menu";
       draw();
     }),
+    offlinePlay ? disabledButton("Servidor (online e admin)") : actionButton("Servidor (online e admin)", () => {
+      screen = "server";
+      draw();
+    }),
+  );
+  main.append(title, intro, nav);
+  return main;
+}
+
+/** Criar perfil neste aparelho: só o nome. Nada de servidor, email ou senha. */
+function renderLocalRegister(): HTMLElement {
+  const main = document.createElement("main");
+  const title = document.createElement("h1");
+  title.textContent = "Criar perfil";
+  const intro = document.createElement("p");
+  intro.textContent = "O perfil fica salvo neste aparelho e não precisa de servidor nem de internet.";
+  const form = document.createElement("form");
+  form.className = "toolbar";
+  const name = field("text", "Nome do perfil");
+  name.input.autocomplete = "off";
+  name.input.maxLength = 20;
+  const message = document.createElement("p");
+  message.setAttribute("role", "alert");
+  const create = (): void => {
+    const problem = usernameProblem(name.input.value);
+    if (problem !== null) {
+      message.textContent = problem;
+      return;
+    }
+    const profile = newLocalProfile(name.input.value, new Date().toISOString());
+    void saveLocalProfile(profileStorage, profile);
+    enterLocalProfile(profile);
+  };
+  form.append(
+    name.label,
+    actionButton("Criar perfil", create),
+    actionButton("Voltar", () => {
+      screen = "gate";
+      draw();
+    }),
+    message,
+  );
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    create();
+  });
+  main.append(title, intro, form);
+  return main;
+}
+
+/** Só aqui aparece o servidor: jogar online e o login de admin. */
+function renderServerGate(): HTMLElement {
+  const main = document.createElement("main");
+  main.className = "gate";
+  const title = document.createElement("h1");
+  title.textContent = "Servidor";
+  const intro = document.createElement("p");
+  intro.textContent = "Só para jogar online e para o admin. Quem joga offline não precisa disto.";
+  const nav = document.createElement("div");
+  nav.className = "gate-nav";
+  nav.setAttribute("aria-label", "Servidor");
+  nav.append(
+    actionButton("Entrar no servidor", () => {
+      screen = "login";
+      draw();
+    }),
+    actionButton("Criar conta online", () => {
+      screen = "register";
+      draw();
+    }),
     renderServerSettings(),
+    actionButton("Voltar", () => {
+      screen = "gate";
+      draw();
+    }),
   );
   main.append(title, intro, nav);
   return main;
@@ -254,54 +432,121 @@ function renderServerSettings(): HTMLElement {
   return details;
 }
 
+function forgeSelected(cardId: string): void {
+  const card = catalogRegistry().get(cardId);
+  if (card === undefined) {
+    return;
+  }
+  const result = forgeCard(player, card.id, card.name, card.rarity);
+  if (result.ok) {
+    player = result.record;
+    playerService = createExamplePlayerData(player);
+    persistLocal();
+    forgeNote = `${card.name} forjada e adicionada à coleção.`;
+  } else {
+    forgeNote = result.motivo;
+  }
+  forgeCardId = cardId;
+  draw();
+}
+
 function renderMenu(): HTMLElement {
   const main = document.createElement("main");
+  main.className = "menu-split";
+  const art = document.createElement("div");
+  art.className = "menu-art";
   const title = document.createElement("h1");
   title.textContent = "Convergência";
+  art.append(renderArtById("rei-aldren"), title);
+  const panel = document.createElement("div");
+  panel.className = "menu-panel";
   const intro = document.createElement("p");
-  intro.textContent = guest ? "Convidado. Seus dados não são salvos." : "Escolha uma entrada.";
+  intro.textContent = guest ? "Convidado. Seus dados não são salvos." : localProfile !== null ? `Perfil ${localProfile.username}. Salvo neste aparelho.` : "Escolha uma entrada.";
+  if (menuAccess() === "account") {
+    panel.append(walletBar());
+  }
+  const entries = menuFor(currentAccess());
+  const battle = entries.find((item) => item.id === "battle");
+  const play = actionButton("BATALHAR", () => openHome("battle"));
+  play.className = "menu-play";
+  play.disabled = battle?.ready !== true;
+  const modes = document.createElement("div");
+  modes.className = "segment";
+  modes.setAttribute("aria-label", "Modo do duelo");
+  modes.append(
+    modeButton("Clássico", battleMode === "classic", () => {
+      battleMode = "classic";
+      draw();
+    }),
+    modeButton("Blitz", battleMode === "blitz", () => {
+      battleMode = "blitz";
+      draw();
+    }),
+  );
   const nav = document.createElement("nav");
   nav.className = "menu-nav";
   nav.setAttribute("aria-label", "Menu principal");
-  for (const entry of homeEntries(menuAccess())) {
-    if (entry.ready) {
-      nav.append(actionButton(entry.label, () => openHome(entry.id)));
-      continue;
-    }
-    const block = document.createElement("div");
-    const button = disabledButton(entry.label);
-    const hintId = `soon-${entry.id}`;
-    button.setAttribute("aria-describedby", hintId);
-    const hint = document.createElement("p");
-    hint.id = hintId;
-    hint.className = "soon";
-    hint.textContent = entry.hint ?? "em breve";
-    block.append(button, hint);
-    nav.append(block);
+  for (const entry of entries.filter((item) => item.section === "player" && item.id !== "battle")) {
+    nav.append(menuButton(entry));
   }
   nav.append(actionButton("Sair", () => {
     guest = false;
     session = null;
+    localProfile = null;
     botMatch = null;
+    testDuel = null;
     screen = "gate";
     draw();
   }));
-  if (session?.role === "ADMIN") {
-    nav.append(actionButton("Admin", () => {
-      screen = "admin";
-      draw();
-    }));
+  panel.append(intro, play, modes, nav);
+  const adminEntries = entries.filter((item) => item.section === "admin");
+  if (adminEntries.length > 0) {
+    const area = document.createElement("section");
+    area.className = "admin-area";
+    area.setAttribute("aria-labelledby", "admin-area-title");
+    const heading = document.createElement("h2");
+    heading.id = "admin-area-title";
+    heading.textContent = ADMIN_SECTION_LABEL;
+    const adminNav = document.createElement("nav");
+    adminNav.className = "menu-nav";
+    adminNav.setAttribute("aria-label", ADMIN_SECTION_LABEL);
+    for (const entry of adminEntries) {
+      adminNav.append(menuButton(entry));
+    }
+    area.append(heading, adminNav);
+    panel.append(area);
   }
-  if (menuAccess() === "account") {
-    main.append(title, walletBar(), intro, nav);
-  } else {
-    main.append(title, intro, nav);
-  }
+  main.append(art, panel);
   return main;
 }
 
-function openHome(id: "battle" | "deck" | "collection" | "shop" | "profile"): void {
+function menuButton(entry: MenuEntry): HTMLElement {
+  if (entry.ready) {
+    return actionButton(entry.label, () => openHome(entry.id));
+  }
+  const block = document.createElement("div");
+  const button = disabledButton(entry.label);
+  const hintId = `soon-${entry.id}`;
+  button.setAttribute("aria-describedby", hintId);
+  const hint = document.createElement("p");
+  hint.id = hintId;
+  hint.className = "soon";
+  hint.textContent = entry.hint ?? "em breve";
+  block.append(button, hint);
+  return block;
+}
+
+function openHome(id: MenuEntryId): void {
   switch (id) {
+    case "test-duel":
+      battleNote = null;
+      screen = "test-duel";
+      draw();
+      return;
+    case "card-creator":
+      screen = "admin";
+      draw();
+      return;
     case "battle":
       battleNote = null;
       screen = "battle";
@@ -351,6 +596,20 @@ function renderBattle(): HTMLElement {
       battleLevel = "normal";
     }),
   );
+  const ladderCta = document.createElement("section");
+  ladderCta.className = "ladder-cta";
+  const ladderTitle = document.createElement("h2");
+  ladderTitle.textContent = "Escada de Oponentes";
+  const ladderInfo = document.createElement("p");
+  const nextBot = ladderBot(nextLadderLevel(player.ladderCleared ?? 0) ?? 10)?.name ?? "";
+  ladderInfo.textContent = (player.ladderCleared ?? 0) >= 10
+    ? "Escada completa: 10 de 10 oponentes vencidos."
+    : `Vencidos: ${player.ladderCleared ?? 0} de 10. Próximo: ${nextBot}.`;
+  ladderCta.append(ladderTitle, ladderInfo, actionButton("Subir a escada", () => {
+    screen = "ladder";
+    ladderNote = null;
+    draw();
+  }));
   const ai = document.createElement("section");
   const aiTitle = document.createElement("h2");
   aiTitle.textContent = "J x IA";
@@ -404,15 +663,55 @@ function renderBattle(): HTMLElement {
     const note = document.createElement("p");
     note.setAttribute("role", "alert");
     note.textContent = battleNote;
-    main.append(title, mode, level, ai, pvp, note);
+    main.append(title, ladderCta, mode, level, ai, pvp, note);
   } else {
-    main.append(title, mode, level, ai, pvp);
+    main.append(title, ladderCta, mode, level, ai, pvp);
   }
   main.append(actionButton("Voltar", () => {
     screen = "menu";
     draw();
   }));
   return main;
+}
+
+function renderLadder(): HTMLElement {
+  const ids = activeDeckIds();
+  const size = deckSizeStatus(battleMode, ids.length);
+  return pageWithWallet(renderLadderPlace({
+    cleared: player.ladderCleared ?? 0,
+    mode: battleMode,
+    onMode: (mode) => {
+      battleMode = mode;
+      draw();
+    },
+    onChallenge: startLadderDuel,
+    blocked: size.valid ? null : size.reason,
+    note: ladderNote,
+  }), null, "battle");
+}
+
+function startLadderDuel(level: number): void {
+  testDuel = null;
+  const cleared = player.ladderCleared ?? 0;
+  if (!isLadderUnlocked(cleared, level)) {
+    ladderNote = "Esse oponente ainda está bloqueado: vença o anterior primeiro.";
+    draw();
+    return;
+  }
+  const size = deckSizeStatus(battleMode, activeDeckIds().length);
+  if (!size.valid) {
+    ladderNote = size.reason;
+    draw();
+    return;
+  }
+  if (!startBot(battleMode, ladderSkill(level), undefined, undefined, { level, botCardIds: ladderDeckIds(level, battleMode) })) {
+    ladderNote = duelError;
+    screen = "ladder";
+    draw();
+    return;
+  }
+  screen = "bot";
+  draw();
 }
 
 function choice(name: string, value: string, label: string, checked: boolean, onPick: () => void): HTMLLabelElement {
@@ -466,7 +765,7 @@ async function refreshCatalog(): Promise<void> {
 function renderAuth(mode: "login" | "register"): HTMLElement {
   const main = document.createElement("main");
   const title = document.createElement("h1");
-  title.textContent = mode === "login" ? "Entrar" : "Cadastrar";
+  title.textContent = mode === "login" ? "Entrar no servidor" : "Criar conta online";
   const form = document.createElement("form");
   form.className = "toolbar";
   const server = field("text", "Servidor");
@@ -486,7 +785,7 @@ function renderAuth(mode: "login" | "register"): HTMLElement {
       void submitAuth(mode, server.input.value, email.input.value, password.input.value, username.input.value, message);
     }),
     actionButton("Voltar", () => {
-      screen = "gate";
+      screen = "server";
       draw();
     }),
     message,
@@ -520,6 +819,7 @@ async function submitAuth(
     }
     guest = false;
     offlinePlay = false;
+    localProfile = null;
     player = freshAccount();
     playerService = createExamplePlayerData(player);
     screen = "starter";
@@ -534,182 +834,32 @@ async function submitAuth(
   session = result;
   guest = false;
   offlinePlay = false;
+  localProfile = null;
   player = applyStarter(freshAccount(), "vanguarda-do-reino");
   playerService = createExamplePlayerData(player);
   screen = "menu";
   draw();
 }
 
-let adminCardsCache: AdminCard[] = [];
-let adminSelectionId: string | null = null;
-let adminNeedsLoad = true;
-
+/** Criador de cartas: o editor mora em admin/cardEditor.ts e a lógica pura em admin/cardForm.ts. */
 function renderAdmin(): HTMLElement {
-  const main = document.createElement("main");
-  const title = document.createElement("h1");
-  title.textContent = "Admin";
-  const selected = adminCardsCache.find((card) => card.id === adminSelectionId) ?? null;
-  const status = document.createElement("p");
-  const list = document.createElement("ul");
-  for (const card of adminCardsCache) {
-    const item = document.createElement("li");
-    item.append(
-      actionButton(`${card.name} (${card.status})`, () => {
-        adminSelectionId = card.id;
-        adminNeedsLoad = false;
-        draw();
-      }),
-    );
-    list.append(item);
-  }
-  main.append(title, list, status);
-  if (selected !== null) {
-    main.append(renderAdminEditor(selected, status));
-  } else {
-    const hint = document.createElement("p");
-    hint.textContent = "Abra uma carta da lista para editar os campos ou trocar a imagem.";
-    main.append(hint);
-  }
-  main.append(
-    actionButton("Publicar atualização", () => {
-      void publishAdmin(status);
-    }),
-    actionButton("Voltar", () => {
-      adminNeedsLoad = true;
+  return renderCardEditor({
+    token: () => (isAdmin() && session !== null ? session.accessToken : null),
+    onDenied: adminDenied,
+    onBack: () => {
       screen = "menu";
       draw();
-    }),
-  );
-  if (adminNeedsLoad) {
-    adminNeedsLoad = false;
-    void loadAdminCards();
-  }
-  return main;
-}
-
-function renderAdminEditor(card: AdminCard, status: HTMLElement): HTMLElement {
-  const editor = document.createElement("section");
-  const identity = document.createElement("p");
-  identity.textContent = `Id ${card.id}${card.cardClass !== null ? ` · classe ${card.cardClass}` : ""}`;
-  const name = field("text", "Nome");
-  name.input.value = card.name;
-  const rarity = field("text", "Raridade");
-  rarity.input.value = card.rarity;
-  const kind = field("text", "Tipo");
-  kind.input.value = card.kind;
-  const level = field("number", "Nível");
-  level.input.value = card.level === null ? "" : String(card.level);
-  const atk = field("number", "ATK");
-  atk.input.value = card.atk === null ? "" : String(card.atk);
-  const def = field("number", "DEF");
-  def.input.value = card.def === null ? "" : String(card.def);
-  const effects = document.createElement("p");
-  effects.textContent = effectSummary(card.effects);
-  const file = document.createElement("input");
-  file.type = "file";
-  file.accept = "image/png,image/jpeg,image/webp";
-  editor.append(
-    identity,
-    effects,
-    name.label,
-    rarity.label,
-    kind.label,
-    level.label,
-    atk.label,
-    def.label,
-    actionButton("Salvar campos", () => {
-      void saveAdminFields(card, name.input.value, rarity.input.value, kind.input.value, level.input.value, atk.input.value, def.input.value, status);
-    }),
-    file,
-    actionButton("Trocar imagem", () => {
-      void replaceAdminImage(card.id, file.files?.[0], status);
-    }),
-  );
-  return editor;
-}
-
-function effectSummary(raw: string | null): string {
-  if (raw === null || raw.length === 0) {
-    return "Sem texto de efeito.";
-  }
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return "Sem texto de efeito.";
-    }
-    return parsed
-      .map((effect) => {
-        if (typeof effect !== "object" || effect === null || !("text" in effect)) {
-          return "";
-        }
-        const text = (effect as { text?: unknown }).text;
-        const implemented = (effect as { implemented?: unknown }).implemented === true;
-        return typeof text === "string" ? `${text} (${implemented ? "no motor" : "não implementado"})` : "";
-      })
-      .filter((line) => line.length > 0)
-      .join(" ");
-  } catch {
-    return raw;
-  }
-}
-
-async function loadAdminCards(): Promise<void> {
-  if (session === null) {
-    return;
-  }
-  adminCardsCache = await adminCards(session.accessToken);
-  if (screen === "admin") {
-    draw();
-  }
-}
-
-async function saveAdminFields(
-  card: AdminCard,
-  name: string,
-  rarity: string,
-  kind: string,
-  level: string,
-  atk: string,
-  def: string,
-  status: HTMLElement,
-): Promise<void> {
-  if (session === null) {
-    return;
-  }
-  const id = await saveCard(session.accessToken, {
-    name,
-    rarity,
-    kind,
-    status: card.status === "published" ? "published" : "draft",
-    ...(level.length > 0 ? { level: Number(level) } : {}),
-    ...(atk.length > 0 ? { atk: Number(atk) } : {}),
-    ...(def.length > 0 ? { def: Number(def) } : {}),
-  }, card.id);
-  status.textContent = id === card.id ? "Campos salvos." : "Não foi possível salvar.";
-  adminNeedsLoad = true;
-  draw();
-}
-
-async function replaceAdminImage(id: string, file: File | undefined, status: HTMLElement): Promise<void> {
-  if (session === null || file === undefined) {
-    status.textContent = "Escolha uma imagem png, jpg ou webp.";
-    return;
-  }
-  const uploaded = await uploadCardImage(session.accessToken, id, file);
-  status.textContent = uploaded ? "Imagem trocada. O id da carta permanece." : "Imagem rejeitada.";
-  adminNeedsLoad = true;
-  draw();
-}
-
-async function publishAdmin(status: HTMLElement): Promise<void> {
-  if (session === null) {
-    return;
-  }
-  status.textContent = await publishCatalog(session.accessToken);
+    },
+  });
 }
 
 let botMatch: GameMatch | null = null;
-let botLevel: BotLevel = "easy";
+let botBrain: BotBrain = "easy";
+/** Nível da escada em disputa. `null` fora da escada (duelo livre, teste do admin, mesa do Dragão). */
+let ladderLevel: number | null = null;
+/** Resultado do duelo da escada, preenchido uma única vez quando a partida acaba. */
+let ladderEnd: { readonly won: boolean; readonly outcome: LadderOutcome | null } | null = null;
+let ladderNote: string | null = null;
 let duelView: DuelViewState = initialDuelView();
 let duelError: string | null = null;
 let boardFx: BoardFx[] = [];
@@ -735,17 +885,40 @@ function renderBot(): HTMLElement {
     texts: effectText,
     error: duelError,
     fx: boardFx,
+    ...(ladderLevel === null ? {} : { opponentName: ladderBot(ladderLevel)?.name ?? "Oponente" }),
     onBack: () => {
       botMatch = null;
-      screen = "battle";
+      screen = testDuel !== null ? "test-duel" : ladderLevel !== null ? "ladder" : "battle";
+      testDuel = null;
+      ladderLevel = null;
+      ladderEnd = null;
       draw();
     },
     onInput: onDuelInput,
   }));
+  if (ladderLevel !== null && ladderEnd !== null) {
+    const level = ladderLevel;
+    main.append(renderLadderResult({
+      level,
+      won: ladderEnd.won,
+      outcome: ladderEnd.outcome,
+      botName: ladderBot(level)?.name ?? "Oponente",
+      onRetry: () => startLadderDuel(level),
+      onNext: ladderEnd.won && level < 10 ? () => startLadderDuel(level + 1) : null,
+      onLadder: () => {
+        botMatch = null;
+        ladderLevel = null;
+        ladderEnd = null;
+        screen = "ladder";
+        draw();
+      },
+    }));
+  }
   return main;
 }
 
 function startAiDuel(request: { readonly mode: GameMode; readonly level: BotLevel }): void {
+  testDuel = null;
   const ids = activeDeckIds();
   const size = deckSizeStatus(request.mode, ids.length);
   if (!size.valid) {
@@ -768,9 +941,52 @@ function activeDeckIds(): readonly string[] {
   return player.decks.find((deck) => deck.mode === battleMode)?.cardIds ?? [];
 }
 
+function currentAccess(): { readonly guest: boolean; readonly role: "USER" | "ADMIN" | null; readonly offline: boolean; readonly local: boolean } {
+  return { guest, role: session?.role ?? null, offline: offlinePlay, local: localProfile !== null };
+}
+
+function isAdmin(): boolean {
+  return currentAccess().role === "ADMIN" && !guest && !offlinePlay;
+}
+
+/** Sessão vencida ou papel diferente de ADMIN: a área Admin some e o app volta pro menu de jogador. */
+function enforceAdminAccess(): void {
+  if (session?.role === "ADMIN" && accessTokenExpired(session.accessToken, Date.now())) {
+    session = { ...session, role: "USER" };
+  }
+  if (isAdmin()) {
+    return;
+  }
+  resetCardEditor();
+  if (ADMIN_SCREENS.includes(screen) || (screen === "bot" && testDuel !== null)) {
+    botMatch = screen === "bot" ? null : botMatch;
+    testDuel = null;
+    screen = "menu";
+  }
+}
+
+/** O servidor respondeu 401/403 numa rota de admin: some a área Admin e volta pro menu de jogador. */
+function adminDenied(status: number): void {
+  if (session !== null && (status === 401 || status === 403)) {
+    session = { ...session, role: "USER" };
+  }
+  draw();
+}
+
+function adminBadge(): HTMLElement {
+  const badge = document.createElement("p");
+  badge.className = "admin-badge";
+  badge.textContent = "Admin";
+  badge.setAttribute("aria-label", "Sessão de admin");
+  return badge;
+}
+
 function menuAccess(): MenuAccess {
   if (offlinePlay) {
     return "offline";
+  }
+  if (localProfile !== null) {
+    return "account";
   }
   if (guest || session === null) {
     return "guest";
@@ -782,38 +998,39 @@ function changeDeck(direction: 1 | -1): void {
   if (!loaded.ok || selectedCardId === null) {
     return;
   }
-  const card = loaded.registry.get(selectedCardId);
-  if (card === undefined) {
+  const registry = loaded.registry;
+  const rarityOf = (cardId: string) => registry.get(cardId)?.rarity ?? null;
+  const edit = editDeck(player, battleMode, selectedCardId, direction, rarityOf);
+  if (!edit.ok) {
+    deckNote = edit.reason;
+    draw();
     return;
   }
-  const next = player.decks.map((deck) => {
-    if (deck.mode !== battleMode) {
-      return deck;
-    }
-    const owned = player.collection.find((entry) => entry.carta === card.id)?.quantidade ?? 0;
-    if (direction > 0) {
-      const added = addCopy(deck.cardIds, card.id, owned, card.rarity, player.marketLocked.includes(card.id));
-      return added.ok ? { ...deck, cardIds: [...added.deck] } : deck;
-    }
-    const removed = removeCopy(deck.cardIds, card.id);
-    return removed.ok ? { ...deck, cardIds: [...removed.deck] } : deck;
-  });
-  void playerService.saveDecks(next, (cardId) => loaded.ok ? loaded.registry.get(cardId)?.rarity ?? null : null).then((saved) => {
+  void playerService.saveDecks(edit.decks, rarityOf).then((saved) => {
     if (saved.ok) {
       player = saved.record;
+      deckNote = null;
+      persistLocal();
+    } else {
+      deckNote = saved.motivo;
     }
     draw();
   });
 }
-
-function pageWithWallet(body: HTMLElement): HTMLElement {
+function pageWithWallet(body: HTMLElement, profileName: string | null = null, backTo: Screen = "menu"): HTMLElement {
   const main = document.createElement("main");
   main.className = "hub";
+  if (profileName !== null) {
+    const who = document.createElement("p");
+    who.className = "profile-name";
+    who.textContent = `Perfil: ${profileName} (salvo neste aparelho)`;
+    main.append(who);
+  }
   if (player.economy) {
     main.append(walletBar());
   }
   main.append(body, actionButton("Voltar", () => {
-    screen = "menu";
+    screen = backTo;
     draw();
   }));
   return main;
@@ -840,9 +1057,13 @@ function balanceMark(label: string, value: number, kind: "crystal" | "essence"):
   icon.className = kind === "crystal" ? "balance-icon crystal" : "balance-icon essence";
   icon.setAttribute("aria-hidden", "true");
   const text = document.createElement("span");
-  text.textContent = `${label} ${new Intl.NumberFormat("pt-BR").format(value)}`;
+  text.className = "wallet-label";
+  text.textContent = label;
+  const amount = document.createElement("span");
+  amount.className = "wallet-value";
+  amount.textContent = new Intl.NumberFormat("pt-BR").format(value);
   item.setAttribute("aria-label", `Saldo de ${label}: ${value}`);
-  item.append(icon, text);
+  item.append(icon, text, amount);
   return item;
 }
 
@@ -860,9 +1081,30 @@ function onDuelInput(input: DuelInput): void {
     } else {
       duelError = null;
       runBot();
+      settleLadder();
     }
   }
   draw();
+}
+
+/** Fecha o duelo da escada na primeira vez que a partida tem vencedor: grava o nível e a recompensa. */
+function settleLadder(): void {
+  if (ladderLevel === null || ladderEnd !== null || botMatch === null) {
+    return;
+  }
+  const winner = botMatch.getState().winner;
+  if (winner === null) {
+    return;
+  }
+  if (winner !== 0) {
+    ladderEnd = { won: false, outcome: null };
+    return;
+  }
+  const outcome = applyLadderWin(player, ladderLevel);
+  player = outcome.record;
+  playerService = createExamplePlayerData(player);
+  persistLocal();
+  ladderEnd = { won: true, outcome };
 }
 
 function attachWatch(match: GameMatch): void {
@@ -880,31 +1122,157 @@ function catalogRegistry(): CardRegistry {
   return loaded.registry;
 }
 
-function startBot(mode: GameMode, level: BotLevel, cardIds?: readonly string[]): boolean {
+function startBot(
+  mode: GameMode,
+  level: BotBrain,
+  cardIds?: readonly string[],
+  botDeckId = "marcha-da-necropole",
+  ladder?: { readonly level: number; readonly botCardIds: readonly string[] },
+): boolean {
   if (!loaded.ok) {
     duelError = "O catálogo ainda não carregou.";
     return false;
   }
   const humanIds = cardIds ?? [...starterCardIds("vanguarda-do-reino", mode)];
   const human = buildDeck(loaded.registry, [...humanIds]);
-  const bot = buildDeck(loaded.registry, [...starterCardIds("marcha-da-necropole", mode)]);
+  const bot = buildDeck(loaded.registry, [...(ladder?.botCardIds ?? starterCardIds(botDeckId, mode))]);
   if (!human.ok || !bot.ok) {
     duelError = "Não foi possível montar os decks iniciais.";
     return false;
   }
-  botLevel = level;
+  botBrain = level;
+  ladderLevel = ladder?.level ?? null;
+  ladderEnd = null;
+  ladderNote = null;
   duelView = initialDuelView();
+  resetDrawTracking();
+  resetFieldTracking();
   duelError = null;
   battleNote = null;
   botMatch = new GameMatch(mode, ["voce", "bot"], undefined, {
     decks: [human.cards, bot.cards],
-    seed: 1,
+    seed: Math.floor(Math.random() * 0x7fffffff),
   });
   attachWatch(botMatch);
   screen = "bot";
   runBot();
   draw();
   return true;
+}
+
+/**
+ * Duelo de teste do admin: o mesmo caminho do startAiDuel (startBot, GameMatch e IA),
+ * mas com os decks iniciais do catálogo, sem validateDeck da coleção e sem economia.
+ * Não grava histórico, extrato nem recompensa.
+ */
+function startTestDuel(request: TestDuelRequest): void {
+  if (!isAdmin()) {
+    screen = "menu";
+    draw();
+    return;
+  }
+  testDuel = request;
+  if (!startBot(request.mode, request.level, starterCardIds(request.playerDeck, request.mode), request.aiDeck)) {
+    testDuel = null;
+    battleNote = duelError ?? "O catálogo ainda não carregou.";
+    screen = "test-duel";
+    draw();
+  }
+}
+
+function renderTestDuel(): HTMLElement {
+  const main = document.createElement("main");
+  main.className = "test-duel";
+  const eyebrow = document.createElement("p");
+  eyebrow.className = "eyebrow";
+  eyebrow.textContent = `Área ${ADMIN_SECTION_LABEL}`;
+  const title = document.createElement("h1");
+  title.textContent = "Duelo de teste";
+  const intro = document.createElement("p");
+  intro.textContent = "Campo liberado com os decks iniciais. Mesmas regras do duelo normal, sem recompensa, extrato nem histórico.";
+  const mode = document.createElement("fieldset");
+  mode.className = "choice-set";
+  const modeLegend = document.createElement("legend");
+  modeLegend.textContent = "Modo";
+  mode.append(
+    modeLegend,
+    choice("test-mode", "classic", "Clássico", testSetup.mode === "classic", () => {
+      testSetup = { ...testSetup, mode: "classic" };
+    }),
+    choice("test-mode", "blitz", "Blitz (3 slots)", testSetup.mode === "blitz", () => {
+      testSetup = { ...testSetup, mode: "blitz" };
+    }),
+  );
+  const level = document.createElement("fieldset");
+  level.className = "choice-set";
+  const levelLegend = document.createElement("legend");
+  levelLegend.textContent = "Dificuldade da IA";
+  level.append(
+    levelLegend,
+    choice("test-level", "easy", "Fácil", testSetup.level === "easy", () => {
+      testSetup = { ...testSetup, level: "easy" };
+    }),
+    choice("test-level", "normal", "Normal", testSetup.level === "normal", () => {
+      testSetup = { ...testSetup, level: "normal" };
+    }),
+  );
+  const decks = document.createElement("div");
+  decks.className = "test-decks";
+  decks.append(
+    deckSelect("test-player-deck", "Seu deck", testSetup.playerDeck, (deck) => {
+      testSetup = { ...testSetup, playerDeck: deck };
+    }),
+    deckSelect("test-ai-deck", "Deck da IA", testSetup.aiDeck, (deck) => {
+      testSetup = { ...testSetup, aiDeck: deck };
+    }),
+  );
+  const start = actionButton("Começar agora", () => {
+    startTestDuel(testDuelRequest(testSetup));
+  });
+  start.classList.add("primary");
+  main.append(eyebrow, title, intro, mode, level, decks, start);
+  if (battleNote !== null) {
+    const note = document.createElement("p");
+    note.setAttribute("role", "alert");
+    note.textContent = battleNote;
+    main.append(note);
+  }
+  main.append(
+    actionButton("Criador de cartas", () => openHome("card-creator")),
+    actionButton("Voltar ao menu", () => {
+      screen = "menu";
+      draw();
+    }),
+  );
+  return main;
+}
+
+function deckSelect(
+  id: string,
+  label: string,
+  value: TestDuelSetup["playerDeck"],
+  onPick: (deck: TestDuelSetup["playerDeck"]) => void,
+): HTMLElement {
+  const wrapper = document.createElement("label");
+  wrapper.htmlFor = id;
+  wrapper.textContent = label;
+  const select = document.createElement("select");
+  select.id = id;
+  for (const deck of TEST_DUEL_DECKS) {
+    const option = document.createElement("option");
+    option.value = deck.id;
+    option.textContent = deck.label;
+    option.selected = deck.id === value;
+    select.append(option);
+  }
+  select.addEventListener("change", () => {
+    const picked = TEST_DUEL_DECKS.find((deck) => deck.id === select.value);
+    if (picked !== undefined) {
+      onPick(picked.id);
+    }
+  });
+  wrapper.append(select);
+  return wrapper;
 }
 
 function startBrasa(): void {
@@ -919,7 +1287,9 @@ function startBrasa(): void {
     draw();
     return;
   }
-  botLevel = "easy";
+  botBrain = "easy";
+  ladderLevel = null;
+  ladderEnd = null;
   duelView = initialDuelView();
   duelError = null;
   botMatch = showcase.match;
@@ -933,7 +1303,7 @@ function runBot(): void {
     return;
   }
   for (let step = 0; step < 40 && botMatch.getState().winner === null && botMatch.getState().activePlayerIndex === 1; step += 1) {
-    const action = chooseAction(botMatch.getState(), 1, botRng, botLevel);
+    const action = chooseAction(botMatch.getState(), 1, botRng, botBrain);
     if (action === null) {
       return;
     }

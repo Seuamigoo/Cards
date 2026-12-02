@@ -12,7 +12,7 @@ import { createSeededRng } from "./rng";
 import type { Rng } from "./rng";
 import type { AttackTarget } from "./combatRules";
 import { cloneBoardState, createInitialState, opponentOf } from "./state";
-import type { BoardState, Card, MonsterCard, PlayerIndex, PlayerState } from "./state";
+import type { BoardState, Card, MonsterCard, MonsterInstance, PlayerIndex, PlayerState } from "./state";
 
 export interface MatchSetup {
   readonly decks: readonly [readonly Card[], readonly Card[]];
@@ -139,7 +139,28 @@ export class GameMatch {
       case "advancePhase":
         this.publishPhase(before, after);
         return;
+      case "flipMonster":
+        this.publishPosition(before, after);
+        return;
+      case "playSpell": {
+        const set = applyAction(before, before.activePlayerIndex, { type: "setSpellTrap", handIndex: action.handIndex, zoneIndex: action.zoneIndex });
+        if (!set.ok) {
+          return;
+        }
+        this.publishSpellTrap(before, set.state);
+        this.publishSpellActivation(set.state, action.zoneIndex, undefined);
+        this.publishSentCards(set.state, after);
+        this.publishStatDamage(before, after, "effect");
+        this.publishPlayerDamage(before, after, "effect");
+        this.publishGameOver(before, after, "player_hp");
+        return;
+      }
       case "summonMonster":
+        if (action.faceDown === true) {
+          this.publishSentCards(before, after);
+          this.publishMonster(after, action.zoneIndex);
+          return;
+        }
         this.publishSentCards(before, after);
         this.publishMonster(after, action.zoneIndex);
         this.publishEnteredEffects(after, before.activePlayerIndex, action.zoneIndex);
@@ -153,6 +174,9 @@ export class GameMatch {
       case "activateSpellTrap":
         this.publishSpellActivation(before, action.zoneIndex, action.targets);
         this.publishSentCards(before, after);
+        this.publishStatDamage(before, after, "effect");
+        this.publishPlayerDamage(before, after, "effect");
+        this.publishGameOver(before, after, "player_hp");
         return;
       case "summonTower":
         this.publishTowerReplacement(before, after);
@@ -170,6 +194,9 @@ export class GameMatch {
         this.publishSentCards(before, after);
         this.publishMonster(after, action.zoneIndex);
         this.publishEnteredEffects(after, before.activePlayerIndex, action.zoneIndex);
+        this.publishStatDamage(before, after, "effect");
+        this.publishPlayerDamage(before, after, "effect");
+        this.publishGameOver(before, after, "player_hp");
         return;
       case "fuseBrasa":
         this.publishMonster(after, action.zoneIndex);
@@ -256,7 +283,7 @@ export class GameMatch {
   ): void {
     const playerIndex = before.activePlayerIndex;
     const defender = opponentOf(playerIndex);
-    const atk = effectiveAttack(before.players[playerIndex], attackerZoneIndex);
+    const atk = effectiveAttack(before.players[playerIndex], attackerZoneIndex, before.players[defender]);
     if (target.kind === "tower" && targetCard !== null && atk > 0) {
       this.events.emit("damage:dealt", {
         playerIndex: defender,
@@ -277,8 +304,8 @@ export class GameMatch {
       return;
     }
     const defense = defenderSlot.position === "defense"
-      ? effectiveDefense(before.players[defender], target.zoneIndex)
-      : effectiveAttack(before.players[defender], target.zoneIndex);
+      ? effectiveDefense(before.players[defender], target.zoneIndex, before.players[playerIndex])
+      : effectiveAttack(before.players[defender], target.zoneIndex, before.players[playerIndex]);
     if (atk === defense) {
       return;
     }
@@ -317,7 +344,7 @@ export class GameMatch {
   ): void {
     const card = before.players[playerIndex].monsterZone[zoneIndex];
     const next = after.players[playerIndex].monsterZone[zoneIndex];
-    if (card === null || card === undefined || (next !== null && next !== undefined)) {
+    if (card === null || card === undefined || sameInstance(card, next)) {
       return;
     }
     this.events.emit("monster:destroyed", {
@@ -362,10 +389,11 @@ export class GameMatch {
     for (const playerIndex of players) {
       before.players[playerIndex].monsterZone.forEach((slot, zoneIndex) => {
         const next = after.players[playerIndex].monsterZone[zoneIndex];
-        if (slot === null || slot === undefined || (slot.materials?.length ?? 0) === 0 || next !== null) {
+        if (slot === null || slot === undefined || (slot.materials?.length ?? 0) === 0 || sameInstance(slot, next)) {
           return;
         }
-        const materials = slot.materials ?? [];
+        const limbo = new Set(after.players[playerIndex].limbo.map((card) => card.instanceId));
+        const materials = (slot.materials ?? []).filter((card) => limbo.has(card.instanceId));
         this.events.emit("materials:released", {
           playerIndex,
           zoneIndex,
@@ -619,7 +647,7 @@ export class GameMatch {
       }
       before.players[playerIndex].monsterZone.forEach((slot, zoneIndex) => {
         const next = after.players[playerIndex].monsterZone[zoneIndex];
-        if (slot === null || slot === undefined || next === null || next === undefined) {
+        if (slot === null || slot === undefined || next === null || next === undefined || !sameInstance(slot, next)) {
           return;
         }
         const drop = (slot.tempAtk ?? 0) - (next.tempAtk ?? 0);
@@ -738,4 +766,8 @@ function targetCardOf(state: BoardState, defender: PlayerIndex, target: AttackTa
       throw new Error(`Alvo inválido: ${String(unexpected)}.`);
     }
   }
+}
+
+function sameInstance(slot: MonsterInstance, next: MonsterInstance | null | undefined): boolean {
+  return next !== null && next !== undefined && next.card.instanceId === slot.card.instanceId;
 }
