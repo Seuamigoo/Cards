@@ -596,6 +596,8 @@ function kindName(kind: Movimento["kind"]): string {
       return "Compra";
     case "abertura":
       return "Abertura";
+    case "recompensa":
+      return "Recompensa";
     case "venda":
       return "Venda";
     default: {

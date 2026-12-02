@@ -1,6 +1,7 @@
 import catalogFile from "../../catalog/cards.json";
 import { chooseAction } from "../../src/ai/bot";
-import type { BotLevel } from "../../src/ai/bot";
+import type { BotBrain, BotLevel } from "../../src/ai/bot";
+import { isLadderUnlocked, ladderBot, ladderDeckIds, ladderSkill, nextLadderLevel } from "../../src/ai/ladder";
 import { buildDeck, starterCardIds } from "../../src/catalog/index";
 import { GameMatch, createSeededRng } from "../../src/domain/index";
 import type { GameMode } from "../../src/domain/index";
@@ -26,7 +27,9 @@ import { EMPTY_CARD_FILTER } from "./shell/cardFilters";
 import type { CardFilter } from "./shell/cardFilters";
 import { deckSizeStatus } from "./shell/deckRules";
 import { renderCollectionGrid, renderDeckPlace, renderProfile, renderShopPlace, renderStarterPick } from "./shell/places";
-import { applyStarter, createExamplePlayerData, editDeck, freshAccount, guestRecord } from "./shell/playerData";
+import { renderLadderPlace, renderLadderResult } from "./shell/ladderPlace";
+import { applyLadderWin, applyStarter, createExamplePlayerData, editDeck, freshAccount, guestRecord } from "./shell/playerData";
+import type { LadderOutcome } from "./shell/playerData";
 import { loadLocalProfile, localProfileStorage, newLocalProfile, saveLocalProfile, usernameProblem } from "./shell/localProfile";
 import type { LocalProfile } from "./shell/localProfile";
 import type { PlayerDataService, PlayerRecord } from "./shell/playerData";
@@ -35,7 +38,7 @@ import type { UpdateView } from "./updateScreen";
 import "./shell/shell.css";
 import "./style.css";
 
-type Screen = "update" | "gate" | "starter" | "menu" | "battle" | "deck" | "collection" | "shop" | "profile" | "login" | "register" | "local-register" | "server" | "admin" | "test-duel" | "online" | "bot";
+type Screen = "update" | "gate" | "starter" | "menu" | "battle" | "deck" | "collection" | "shop" | "profile" | "login" | "register" | "local-register" | "server" | "admin" | "test-duel" | "online" | "bot" | "ladder";
 
 /** Telas da área Admin. Somem assim que a sessão deixa de ser ADMIN. */
 const ADMIN_SCREENS: readonly Screen[] = ["admin", "test-duel"];
@@ -236,6 +239,9 @@ function draw(): void {
       return;
     case "battle":
       app.append(renderBattle());
+      return;
+    case "ladder":
+      app.append(renderLadder());
       return;
     case "login":
       app.append(renderAuth("login"));
@@ -533,6 +539,20 @@ function renderBattle(): HTMLElement {
       battleLevel = "normal";
     }),
   );
+  const ladderCta = document.createElement("section");
+  ladderCta.className = "ladder-cta";
+  const ladderTitle = document.createElement("h2");
+  ladderTitle.textContent = "Escada de Oponentes";
+  const ladderInfo = document.createElement("p");
+  const nextBot = ladderBot(nextLadderLevel(player.ladderCleared ?? 0) ?? 10)?.name ?? "";
+  ladderInfo.textContent = (player.ladderCleared ?? 0) >= 10
+    ? "Escada completa: 10 de 10 oponentes vencidos."
+    : `Vencidos: ${player.ladderCleared ?? 0} de 10. Próximo: ${nextBot}.`;
+  ladderCta.append(ladderTitle, ladderInfo, actionButton("Subir a escada", () => {
+    screen = "ladder";
+    ladderNote = null;
+    draw();
+  }));
   const ai = document.createElement("section");
   const aiTitle = document.createElement("h2");
   aiTitle.textContent = "J x IA";
@@ -586,15 +606,55 @@ function renderBattle(): HTMLElement {
     const note = document.createElement("p");
     note.setAttribute("role", "alert");
     note.textContent = battleNote;
-    main.append(title, mode, level, ai, pvp, note);
+    main.append(title, ladderCta, mode, level, ai, pvp, note);
   } else {
-    main.append(title, mode, level, ai, pvp);
+    main.append(title, ladderCta, mode, level, ai, pvp);
   }
   main.append(actionButton("Voltar", () => {
     screen = "menu";
     draw();
   }));
   return main;
+}
+
+function renderLadder(): HTMLElement {
+  const ids = activeDeckIds();
+  const size = deckSizeStatus(battleMode, ids.length);
+  return pageWithWallet(renderLadderPlace({
+    cleared: player.ladderCleared ?? 0,
+    mode: battleMode,
+    onMode: (mode) => {
+      battleMode = mode;
+      draw();
+    },
+    onChallenge: startLadderDuel,
+    blocked: size.valid ? null : size.reason,
+    note: ladderNote,
+  }), null, "battle");
+}
+
+function startLadderDuel(level: number): void {
+  testDuel = null;
+  const cleared = player.ladderCleared ?? 0;
+  if (!isLadderUnlocked(cleared, level)) {
+    ladderNote = "Esse oponente ainda está bloqueado: vença o anterior primeiro.";
+    draw();
+    return;
+  }
+  const size = deckSizeStatus(battleMode, activeDeckIds().length);
+  if (!size.valid) {
+    ladderNote = size.reason;
+    draw();
+    return;
+  }
+  if (!startBot(battleMode, ladderSkill(level), undefined, undefined, { level, botCardIds: ladderDeckIds(level, battleMode) })) {
+    ladderNote = duelError;
+    screen = "ladder";
+    draw();
+    return;
+  }
+  screen = "bot";
+  draw();
 }
 
 function choice(name: string, value: string, label: string, checked: boolean, onPick: () => void): HTMLLabelElement {
@@ -737,7 +797,12 @@ function renderAdmin(): HTMLElement {
 }
 
 let botMatch: GameMatch | null = null;
-let botLevel: BotLevel = "easy";
+let botBrain: BotBrain = "easy";
+/** Nível da escada em disputa. `null` fora da escada (duelo livre, teste do admin, mesa do Dragão). */
+let ladderLevel: number | null = null;
+/** Resultado do duelo da escada, preenchido uma única vez quando a partida acaba. */
+let ladderEnd: { readonly won: boolean; readonly outcome: LadderOutcome | null } | null = null;
+let ladderNote: string | null = null;
 let duelView: DuelViewState = initialDuelView();
 let duelError: string | null = null;
 let boardFx: BoardFx[] = [];
@@ -763,14 +828,35 @@ function renderBot(): HTMLElement {
     texts: effectText,
     error: duelError,
     fx: boardFx,
+    ...(ladderLevel === null ? {} : { opponentName: ladderBot(ladderLevel)?.name ?? "Oponente" }),
     onBack: () => {
       botMatch = null;
-      screen = testDuel !== null ? "test-duel" : "battle";
+      screen = testDuel !== null ? "test-duel" : ladderLevel !== null ? "ladder" : "battle";
       testDuel = null;
+      ladderLevel = null;
+      ladderEnd = null;
       draw();
     },
     onInput: onDuelInput,
   }));
+  if (ladderLevel !== null && ladderEnd !== null) {
+    const level = ladderLevel;
+    main.append(renderLadderResult({
+      level,
+      won: ladderEnd.won,
+      outcome: ladderEnd.outcome,
+      botName: ladderBot(level)?.name ?? "Oponente",
+      onRetry: () => startLadderDuel(level),
+      onNext: ladderEnd.won && level < 10 ? () => startLadderDuel(level + 1) : null,
+      onLadder: () => {
+        botMatch = null;
+        ladderLevel = null;
+        ladderEnd = null;
+        screen = "ladder";
+        draw();
+      },
+    }));
+  }
   return main;
 }
 
@@ -874,7 +960,7 @@ function changeDeck(direction: 1 | -1): void {
     draw();
   });
 }
-function pageWithWallet(body: HTMLElement, profileName: string | null = null): HTMLElement {
+function pageWithWallet(body: HTMLElement, profileName: string | null = null, backTo: Screen = "menu"): HTMLElement {
   const main = document.createElement("main");
   main.className = "hub";
   if (profileName !== null) {
@@ -887,7 +973,7 @@ function pageWithWallet(body: HTMLElement, profileName: string | null = null): H
     main.append(walletBar());
   }
   main.append(body, actionButton("Voltar", () => {
-    screen = "menu";
+    screen = backTo;
     draw();
   }));
   return main;
@@ -938,9 +1024,30 @@ function onDuelInput(input: DuelInput): void {
     } else {
       duelError = null;
       runBot();
+      settleLadder();
     }
   }
   draw();
+}
+
+/** Fecha o duelo da escada na primeira vez que a partida tem vencedor: grava o nível e a recompensa. */
+function settleLadder(): void {
+  if (ladderLevel === null || ladderEnd !== null || botMatch === null) {
+    return;
+  }
+  const winner = botMatch.getState().winner;
+  if (winner === null) {
+    return;
+  }
+  if (winner !== 0) {
+    ladderEnd = { won: false, outcome: null };
+    return;
+  }
+  const outcome = applyLadderWin(player, ladderLevel);
+  player = outcome.record;
+  playerService = createExamplePlayerData(player);
+  persistLocal();
+  ladderEnd = { won: true, outcome };
 }
 
 function attachWatch(match: GameMatch): void {
@@ -958,19 +1065,28 @@ function catalogRegistry(): CardRegistry {
   return loaded.registry;
 }
 
-function startBot(mode: GameMode, level: BotLevel, cardIds?: readonly string[], botDeckId = "marcha-da-necropole"): boolean {
+function startBot(
+  mode: GameMode,
+  level: BotBrain,
+  cardIds?: readonly string[],
+  botDeckId = "marcha-da-necropole",
+  ladder?: { readonly level: number; readonly botCardIds: readonly string[] },
+): boolean {
   if (!loaded.ok) {
     duelError = "O catálogo ainda não carregou.";
     return false;
   }
   const humanIds = cardIds ?? [...starterCardIds("vanguarda-do-reino", mode)];
   const human = buildDeck(loaded.registry, [...humanIds]);
-  const bot = buildDeck(loaded.registry, [...starterCardIds(botDeckId, mode)]);
+  const bot = buildDeck(loaded.registry, [...(ladder?.botCardIds ?? starterCardIds(botDeckId, mode))]);
   if (!human.ok || !bot.ok) {
     duelError = "Não foi possível montar os decks iniciais.";
     return false;
   }
-  botLevel = level;
+  botBrain = level;
+  ladderLevel = ladder?.level ?? null;
+  ladderEnd = null;
+  ladderNote = null;
   duelView = initialDuelView();
   resetDrawTracking();
   resetFieldTracking();
@@ -978,7 +1094,7 @@ function startBot(mode: GameMode, level: BotLevel, cardIds?: readonly string[], 
   battleNote = null;
   botMatch = new GameMatch(mode, ["voce", "bot"], undefined, {
     decks: [human.cards, bot.cards],
-    seed: 1,
+    seed: Math.floor(Math.random() * 0x7fffffff),
   });
   attachWatch(botMatch);
   screen = "bot";
@@ -1114,7 +1230,9 @@ function startBrasa(): void {
     draw();
     return;
   }
-  botLevel = "easy";
+  botBrain = "easy";
+  ladderLevel = null;
+  ladderEnd = null;
   duelView = initialDuelView();
   duelError = null;
   botMatch = showcase.match;
@@ -1128,7 +1246,7 @@ function runBot(): void {
     return;
   }
   for (let step = 0; step < 40 && botMatch.getState().winner === null && botMatch.getState().activePlayerIndex === 1; step += 1) {
-    const action = chooseAction(botMatch.getState(), 1, botRng, botLevel);
+    const action = chooseAction(botMatch.getState(), 1, botRng, botBrain);
     if (action === null) {
       return;
     }

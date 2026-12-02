@@ -1,5 +1,6 @@
 import { MemoryStorageAdapter, tryCreateLocalStorageAdapter } from "../../../src/persistence/index";
 import type { StorageAdapter } from "../../../src/persistence/index";
+import { normalizeCleared } from "../../../src/ai/ladder";
 import { freshAccount } from "./playerData";
 import type { PlayerRecord } from "./playerData";
 
@@ -55,7 +56,7 @@ export function parseLocalProfile(json: string | null): LocalProfile | null {
   if (typeof value.createdAt !== "string" || !isPlayerRecord(value.record)) {
     return null;
   }
-  return { version: 1, username: value.username.trim(), createdAt: value.createdAt, record: value.record };
+  return { version: 1, username: value.username.trim(), createdAt: value.createdAt, record: { ...value.record, ladderCleared: normalizeCleared(value.record.ladderCleared) } };
 }
 
 export function localProfileStorage(): StorageAdapter {

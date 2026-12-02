@@ -1,3 +1,5 @@
+import { ladderBot, registerLadderWin } from "../../../src/ai/ladder";
+import type { LadderReward } from "../../../src/ai/ladder";
 import { STARTER_DECKS, starterCardIds } from "../../../src/catalog/index";
 import type { CardRarity, GameMode } from "../../../src/domain/index";
 import { addCopy, copyLimit, deckSizeStatus, removeCopy } from "./deckRules";
@@ -22,7 +24,7 @@ export interface DeckGravado {
 
 export interface Movimento {
   readonly id: string;
-  readonly kind: "compra" | "abertura" | "venda";
+  readonly kind: "compra" | "abertura" | "venda" | "recompensa";
   readonly text: string;
   readonly crystals: number;
   readonly essence: number;
@@ -38,6 +40,8 @@ export interface PlayerRecord {
   readonly starterChosen: boolean;
   readonly marketLocked: readonly string[];
   readonly ledger: readonly Movimento[];
+  /** Maior nível da escada de bots já vencido (0 a 10). Perfis antigos não têm o campo: contam como 0. */
+  readonly ladderCleared?: number;
 }
 
 export interface PlayerDataService {
@@ -72,6 +76,7 @@ export function guestRecord(): PlayerRecord {
     starterChosen: true,
     marketLocked: [],
     ledger: [],
+    ladderCleared: 0,
   };
 }
 
@@ -86,6 +91,7 @@ export function freshAccount(): PlayerRecord {
     starterChosen: false,
     marketLocked: ["rei-aldren"],
     ledger: EXAMPLE_LEDGER,
+    ladderCleared: 0,
   };
 }
 
@@ -196,4 +202,39 @@ export function editDeck(
     ok: true,
     decks: record.decks.map((deck) => (deck.mode === mode ? { ...deck, cardIds: [...changed.deck] } : deck)),
   };
+}
+export interface LadderOutcome {
+  readonly record: PlayerRecord;
+  /** `true` só na primeira vitória sobre aquele nível. */
+  readonly firstClear: boolean;
+  /** Nível que acabou de abrir, ou `null`. */
+  readonly unlocked: number | null;
+  /** Recompensa creditada agora, ou `null` (repetição, nível trancado ou conta sem economia). */
+  readonly reward: LadderReward | null;
+}
+
+/**
+ * Registra a vitória no nível da escada. Repetir um nível já vencido não paga de novo.
+ * A recompensa simbólica só entra na carteira de contas com economia (perfil local).
+ */
+export function applyLadderWin(record: PlayerRecord, level: number): LadderOutcome {
+  const win = registerLadderWin(record.ladderCleared ?? 0, level);
+  if (!win.firstClear) {
+    return { record: { ...record, ladderCleared: win.cleared }, firstClear: false, unlocked: null, reward: null };
+  }
+  const bot = ladderBot(level);
+  const paid = record.economy && bot !== null ? bot.reward : null;
+  const next: PlayerRecord = paid === null || bot === null
+    ? { ...record, ladderCleared: win.cleared }
+    : {
+        ...record,
+        ladderCleared: win.cleared,
+        crystals: record.crystals + paid.crystals,
+        essence: record.essence + paid.essence,
+        ledger: [
+          { id: `escada-${level}`, kind: "recompensa", text: `Escada, nível ${level}: ${bot.name}`, crystals: paid.crystals, essence: paid.essence },
+          ...record.ledger,
+        ],
+      };
+  return { record: next, firstClear: true, unlocked: win.unlocked, reward: paid };
 }

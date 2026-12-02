@@ -29,6 +29,8 @@ export function renderDuel(options: {
   readonly onMode?: (mode: string) => void;
   readonly modeId?: string;
   readonly onBack?: () => void;
+  /** Nome do adversário no marcador de vida (ex.: bot da escada). Padrão: "Oponente". */
+  readonly opponentName?: string;
   readonly onInput: (input: DuelInput) => void;
 }): HTMLElement {
   const { state, viewer, view, texts, error, onInput } = options;
@@ -64,7 +66,7 @@ export function renderDuel(options: {
   );
   stage.append(plane);
   root.append(
-    renderHud(state, viewer, offers, options.onMode, options.modeId, options.onBack, onInput, error),
+    renderHud(state, viewer, offers, options.onMode, options.modeId, options.onBack, onInput, error, options.opponentName),
     heading,
     status,
     summary,
@@ -155,6 +157,7 @@ function renderHud(
   onBack: (() => void) | undefined,
   onInput: (input: DuelInput) => void,
   error: string | null,
+  opponentName = "Oponente",
 ): HTMLElement {
   const hud = document.createElement("header");
   hud.className = "hud";
@@ -162,7 +165,7 @@ function renderHud(
   const you = state.players[viewer];
   const left = document.createElement("div");
   left.className = "hud-left";
-  left.append(hpReadout(foe.hp, state.config.playerHp, "Oponente", offers.attackPlayer?.label ?? null, () => onInput({ type: "opponent-player" })));
+  left.append(hpReadout(foe.hp, state.config.playerHp, opponentName, offers.attackPlayer?.label ?? null, () => onInput({ type: "opponent-player" })));
   if (onBack !== undefined) {
     const back = document.createElement("button");
     back.type = "button";
