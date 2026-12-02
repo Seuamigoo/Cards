@@ -223,3 +223,186 @@ button.primary {
   outline: 2px solid #e0b13a;
   outline-offset: 2px;
 }
+
+/* Criador de cartas (admin) */
+main.card-editor {
+  max-width: 1280px;
+}
+
+.card-editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.card-editor-head .eyebrow {
+  flex-basis: 100%;
+}
+
+.card-editor-head h1 {
+  flex: 1;
+}
+
+.card-editor-status {
+  min-height: 1.4em;
+  margin: 8px 0 12px;
+  color: #e0b13a;
+}
+
+.card-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(320px, 1.6fr) minmax(220px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .card-editor-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card-editor-list,
+.card-editor-form,
+.card-editor-preview {
+  border: 1px solid #3a3126;
+  padding: 12px;
+  background: rgba(42, 33, 24, 0.35);
+}
+
+.card-editor h2 {
+  margin: 0 0 10px;
+  font-size: 1.1rem;
+}
+
+.card-editor-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 10px;
+}
+
+.card-editor-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.card-editor-filters .editor-field:first-child {
+  grid-column: 1 / -1;
+}
+
+.card-editor-items {
+  max-height: 62vh;
+  overflow: auto;
+  margin-top: 10px;
+}
+
+.card-editor-items li {
+  padding: 4px 0;
+  border-bottom: 1px solid #3a3126;
+}
+
+.card-editor-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.card-editor-item[aria-current="true"] {
+  border-color: #e0b13a;
+  background: #2a2118;
+}
+
+.card-editor-meta {
+  font-size: 0.78rem;
+  color: #b8a684;
+}
+
+.editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 10px;
+  min-width: 0;
+}
+
+.editor-field label,
+.editor-field > span {
+  font-size: 0.9rem;
+}
+
+.editor-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0 12px;
+}
+
+.editor-effects {
+  border: 1px solid #3a3126;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+}
+
+.field-error {
+  margin: 0;
+  color: #ff9b8a;
+  font-size: 0.85rem;
+}
+
+.card-editor [aria-invalid="true"] {
+  border-color: #ff9b8a;
+}
+
+.counter {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #b8a684;
+  text-align: right;
+}
+
+.card-editor textarea {
+  resize: vertical;
+}
+
+button.small {
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+
+button.danger {
+  border-color: #b5503f;
+  color: #ffb3a5;
+}
+
+.card-editor-face {
+  width: min(260px, 100%);
+  margin: 0 auto 10px;
+}
+
+.publish-result {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid #3f9d4e;
+}
+
+.publish-result.fail {
+  border-color: #b5503f;
+}
+
+.publish-result li {
+  display: block;
+  padding: 4px 0;
+}
+
+/* No duelo o topo é do HUD: o selo desce pro canto de baixo. */
+body:has(.duel-screen) .admin-badge {
+  top: auto;
+  bottom: 8px;
+}

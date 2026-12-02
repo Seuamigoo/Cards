@@ -137,22 +137,16 @@ describe("servidor", () => {
       headers,
       payload: { name: "Sem números", rarity: "rara", kind: "monster", status: "published" },
     });
-    const brokenId = (broken.json() as { id: string }).id;
-    await app.inject({
-      method: "PATCH",
-      url: `/admin/cards/${brokenId}`,
-      headers,
-      payload: { status: "published" },
+    expect(broken.statusCode).toBe(400);
+    expect(broken.json()).toMatchObject({ field: "level" });
+    // Carta antiga gravada sem stats (antes da regra de forma): a publicação ainda barra pelo validateCatalog.
+    const legacy = await prisma.cardRecord.create({
+      data: { name: "Sem números", rarity: "rara", kind: "monster", status: "published" },
     });
     const rejected = await app.inject({ method: "POST", url: "/admin/catalog/publish", headers });
     expect(rejected.statusCode).toBe(422);
 
-    await app.inject({
-      method: "PATCH",
-      url: `/admin/cards/${brokenId}`,
-      headers,
-      payload: { status: "draft" },
-    });
+    await prisma.cardRecord.update({ where: { id: legacy.id }, data: { status: "draft" } });
     await app.inject({
       method: "PATCH",
       url: `/admin/cards/${id}`,

@@ -9,7 +9,8 @@ export function resolveCardArt(src: string | undefined): string {
   if (src === undefined || src.length === 0) {
     return PLACEHOLDER_ART;
   }
-  if (src.startsWith("https://") || src.startsWith("assets/")) {
+  // blob: é a arte escolhida no Criador de cartas antes de enviar (URL.createObjectURL).
+  if (src.startsWith("https://") || src.startsWith("assets/") || src.startsWith("blob:")) {
     return src;
   }
   return apiUrl(`/${src.replace(/^\//, "")}`);

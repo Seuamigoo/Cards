@@ -27,11 +27,24 @@ function toDefinition(card: CardRecord): Record<string, unknown> {
     ...(card.level !== null ? { level: card.level } : {}),
     ...(card.atk !== null ? { atk: card.atk } : {}),
     ...(card.def !== null ? { def: card.def } : {}),
-    ...(card.kind === "monster" ? { tags: readList(card.tags), keywords: readList(card.keywords) } : {}),
+    ...(card.kind === "monster" ? { tags: monsterTags(card), keywords: readList(card.keywords) } : {}),
+    ...(card.race !== null && card.race.length > 0 ? { race: card.race } : {}),
     ...(card.cardClass !== null ? { class: card.cardClass } : {}),
+    ...(card.flavor !== null && card.flavor.length > 0 ? { flavor: card.flavor } : {}),
     ...(readList(card.effects).length > 0 ? { effects: readList(card.effects) } : {}),
     ...(card.imagePath !== null ? { image: { src: card.imagePath, alt: card.name } } : {}),
   };
+}
+
+/** Monstro guarda Raça e Classe em `tags` (ex.: ["HUMAN","WARRIOR"]), sem repetir. */
+function monsterTags(card: CardRecord): string[] {
+  const tags: string[] = [];
+  for (const tag of [...readList(card.tags), card.race, card.cardClass]) {
+    if (typeof tag === "string" && tag.length > 0 && !tags.includes(tag)) {
+      tags.push(tag);
+    }
+  }
+  return tags;
 }
 
 function readList(value: string | null): unknown[] {

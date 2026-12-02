@@ -17,6 +17,8 @@ interface SeedCard {
   readonly def?: number;
   readonly tags?: readonly string[];
   readonly class?: string;
+  readonly race?: string;
+  readonly flavor?: string;
   readonly keywords?: readonly string[];
   readonly effects?: readonly SeedEffect[];
   readonly image?: { readonly src?: string };
@@ -60,6 +62,8 @@ function toRecord(card: SeedCard): Prisma.CardRecordCreateInput {
     ...(card.tags !== undefined ? { tags: JSON.stringify(card.tags) } : {}),
     ...(card.keywords !== undefined ? { keywords: JSON.stringify(card.keywords) } : {}),
     ...(card.class !== undefined ? { cardClass: card.class } : {}),
+    ...(card.race !== undefined ? { race: card.race } : {}),
+    ...(card.flavor !== undefined ? { flavor: card.flavor } : {}),
   };
 }
 
