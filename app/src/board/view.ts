@@ -7,6 +7,8 @@ import { cardInstanceKey } from "./cardKey";
 import { faceCopy } from "./catalogText";
 import { duelOffers } from "./duel";
 import type { DuelInput, DuelOffers, DuelViewState, SlotCue, SlotRole, ZoneCue } from "./duel";
+import { deckLayers, trackDraws } from "./draw";
+import { playDrawFx } from "./drawFx";
 import { renderCardFace } from "./face";
 import { fxClass } from "./fx";
 import type { BoardFx } from "./fx";
@@ -25,6 +27,7 @@ export function renderDuel(options: {
 }): HTMLElement {
   const { state, viewer, view, texts, error, onInput } = options;
   const fx = options.fx ?? [];
+  const draws = trackDraws(state, viewer);
   const offers = duelOffers(state, viewer, view.selection);
   const root = document.createElement("section");
   root.className = "duel";
@@ -86,12 +89,19 @@ export function renderDuel(options: {
     alert.textContent = error;
     handDock.append(alert);
   }
-  handDock.append(renderPositionChoice(offers, onInput), renderYourHand(state.players[viewer], viewer, view, texts, onInput));
+  const handLine = document.createElement("div");
+  handLine.className = "hand-line";
+  const handSpacer = document.createElement("span");
+  handSpacer.className = "hand-spacer";
+  handSpacer.setAttribute("aria-hidden", "true");
+  handLine.append(handSpacer, renderYourHand(state.players[viewer], viewer, view, texts, onInput), renderDeckStack(state.players[viewer].deck.length, false));
+  handDock.append(renderPositionChoice(offers, onInput), handLine);
   root.append(renderHud(state, viewer, offers, options.onMode, options.modeId, options.onBack, onInput), heading, status, summary, stage, handDock);
   const dialog = renderDialog(state, viewer, view, texts, onInput);
   if (dialog !== null) {
     root.append(dialog);
   }
+  playDrawFx(root, draws);
   return root;
 }
 
@@ -113,9 +123,15 @@ function renderSide(options: {
   const name = document.createElement("h2");
   name.textContent = options.opponent ? "Oponente" : "Você";
   const resources = renderResources(options.player, options.playerIndex, options.fx, options.onInput);
-  const board = renderField(options, !options.opponent);
+  const board = renderField(options, options.opponent);
   if (options.opponent) {
-    section.append(name, renderHiddenHand(options.player.hand.length), resources, board);
+    const head = document.createElement("div");
+    head.className = "opp-head";
+    const info = document.createElement("div");
+    info.className = "opp-head-info";
+    info.append(name, renderHiddenHand(options.player.hand.length), resources);
+    head.append(info, renderDeckStack(options.player.deck.length, true));
+    section.append(head, board);
   } else {
     section.append(board, resources, name);
   }
@@ -683,10 +699,6 @@ function renderResources(
 ): HTMLElement {
   const row = document.createElement("div");
   row.className = "resources";
-  const deck = document.createElement("div");
-  deck.className = "pile deck-pile";
-  deck.setAttribute("aria-label", `Deck, ${player.deck.length} ${noun(player.deck.length)}`);
-  deck.append(pileCount(player.deck.length), pileName("Deck"));
   const beyond = player.limbo.length + player.graveyard.length;
   const limbo = document.createElement("button");
   limbo.type = "button";
@@ -694,8 +706,37 @@ function renderResources(
   limbo.setAttribute("aria-label", `Limbo, ${beyond} ${noun(beyond)}. Ver cartas.`);
   limbo.append(pileCount(beyond), pileName("Limbo"));
   limbo.addEventListener("click", () => onInput({ type: "limbo", player: playerIndex }));
-  row.append(deck, limbo);
+  row.append(limbo);
   return row;
+}
+
+/** Pilha de cartas em 3D na lateral: a altura acompanha o tamanho do deck. */
+function renderDeckStack(count: number, opponent: boolean): HTMLElement {
+  const stack = document.createElement("div");
+  stack.className = `deck-stack ${opponent ? "is-opponent" : "is-you"}${count === 0 ? " is-empty" : ""}`;
+  stack.setAttribute("role", "img");
+  stack.setAttribute("aria-label", `Deck: ${count} ${noun(count)}`);
+  const cake = document.createElement("div");
+  cake.className = "deck-cake";
+  cake.setAttribute("aria-hidden", "true");
+  const layers = deckLayers(count);
+  stack.style.setProperty("--layers", String(layers));
+  // Bloco 3D: topo (verso da carta) mais duas laterais com listras de bordas de cartas.
+  for (const face of layers === 0 ? ["deck-hole"] : ["deck-top", "deck-front", "deck-right"]) {
+    const part = document.createElement("span");
+    part.className = `deck-face ${face}`;
+    cake.append(part);
+  }
+  const total = document.createElement("span");
+  total.className = "deck-count";
+  total.setAttribute("aria-hidden", "true");
+  total.textContent = String(count);
+  const label = document.createElement("span");
+  label.className = "deck-label";
+  label.setAttribute("aria-hidden", "true");
+  label.textContent = "Deck";
+  stack.append(cake, total, label);
+  return stack;
 }
 
 function pileMarked(fx: readonly BoardFx[], player: PlayerIndex, pile: "limbo" | "graveyard"): boolean {

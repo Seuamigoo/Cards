@@ -806,3 +806,169 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Mão do jogador: centralizada e sem faixa de fundo ocupando espaço */
+.duel .hand-dock {
+  align-items: center;
+  gap: 2px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.duel .hand-dock .duel-hint {
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.duel .hand-dock .hand-row {
+  justify-content: safe center;
+  max-width: 100%;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 2px 0 4px;
+}
+
+/* Deck em 3D na lateral: bloco de cartas cuja altura acompanha o deck */
+.deck-stack {
+  --h: calc(var(--layers, 1) * 2px);
+  position: relative;
+  flex: 0 0 auto;
+  width: 96px;
+  height: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+  color: #e7d7b8;
+}
+
+.deck-stack .deck-cake {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 50px;
+  height: 70px;
+  margin-left: -25px;
+  transform-style: preserve-3d;
+  transform: perspective(520px) rotateX(58deg) rotateZ(28deg);
+}
+
+.deck-face {
+  position: absolute;
+  display: block;
+}
+
+.deck-top {
+  inset: 0;
+  transform: translateZ(var(--h));
+  border-radius: 4px;
+  border: 1px solid #c6a36a;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(242, 212, 138, 0.9) 0 4px, transparent 5px),
+    linear-gradient(135deg, transparent 42%, rgba(242, 212, 138, 0.5) 42% 46%, transparent 46%),
+    linear-gradient(315deg, transparent 42%, rgba(242, 212, 138, 0.32) 42% 46%, transparent 46%),
+    #2a2118;
+}
+
+.deck-front {
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: var(--h);
+  transform-origin: 0 0;
+  transform: rotateX(90deg);
+  background: repeating-linear-gradient(180deg, #e6d8b8 0 1px, #8a7650 1px 2px);
+}
+
+.deck-right {
+  left: 100%;
+  top: 0;
+  width: var(--h);
+  height: 100%;
+  transform-origin: 0 0;
+  transform: rotateY(-90deg);
+  background: repeating-linear-gradient(90deg, #cdbd9a 0 1px, #766545 1px 2px);
+}
+
+.deck-hole {
+  inset: 0;
+  border: 2px dashed #6b4e2e;
+  border-radius: 6px;
+  opacity: 0.7;
+}
+
+.deck-stack .deck-count {
+  position: relative;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #f6f0e6;
+  text-shadow: 0 1px 2px #000;
+}
+
+.deck-stack .deck-label {
+  font-size: 0.72rem;
+  line-height: 1.2;
+  color: #e7d7b8;
+}
+
+.duel .hand-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.duel .hand-line > .hand-spacer {
+  flex: 0 0 96px;
+}
+
+.duel .hand-line > .hand-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.duel .opp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.duel .opp-head-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.duel .opp-head > .deck-stack {
+  margin: 30px 8px 0 0;
+}
+
+.draw-flyer {
+  position: fixed;
+  z-index: 1000;
+  width: 62px;
+  height: 86px;
+  border-radius: 7px;
+  border: 1px solid #c6a36a;
+  pointer-events: none;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(242, 212, 138, 0.9) 0 6px, transparent 7px),
+    linear-gradient(135deg, transparent 42%, rgba(242, 212, 138, 0.5) 42% 46%, transparent 46%),
+    linear-gradient(315deg, transparent 42%, rgba(242, 212, 138, 0.32) 42% 46%, transparent 46%),
+    #2a2118;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-flyer {
+    display: none;
+  }
+}
